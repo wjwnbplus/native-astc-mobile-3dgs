@@ -1,0 +1,330 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[margin=0.72in,columnsep=0.26in]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage[hidelinks,colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+
+\title{\textbf{Native ASTC for Mobile 3D Gaussian Splatting:\\Attribute Layouts, Runtime Peak Memory, and End-to-End Frame Time}}
+
+\author{
+Jiawen Wan\\
+Southern University of Science and Technology\\
+\texttt{12433366@mail.sustech.edu.cn}
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+% ------------------------------------------------------------------------------
+\begin{abstract}
+We study how to partition Gaussian attributes between packed buffers and native ASTC textures. Our degree-3 FP32 baseline stores 59 rendering scalars (236\,B per splat). We compare four layouts at nominal rates of 13.34--18.34\,B/splat across four scenes from two datasets. Among 312,528 audited blocks, the medium-preset scale pair uses two planes in 97.1\% of active $4\times4$ blocks and 41.4\% at $5\times5$. At full grid resolution, four levels for 50 dual-plane weights require 100 bits, exceeding the 96-bit limit. In our Vulkan design, each additional primitive also requires 60 bytes of projected and indexing data before pair storage.
+
+In synchronized two-scene mobile runs on an Arm Mali-G1-Ultra MC12 GPU, native P3 reduces the accounted footprint by 53.5--55.7\% versus same-codeword RGBA16F expansion, but by only 3.4--3.8\% versus compact P1 at equal point counts. Reinvesting the asset savings into 28.4--30.6\% more points under near-equal allocated asset budgets increases accounted peak memory by 16.7--19.0\% and pooled P95 GPU frame time by 10.7--18.0\% versus P1.
+\end{abstract}
+
+% ------------------------------------------------------------------------------
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_teaser_tradeoffs.pdf}
+  \caption{Synchronized mobile results on iQOO~15T. Equal-point timings and memory (a--d) use frozen warmup models. Equal-point LPIPS (e--f) uses separate STE models from Table~\ref{tab:4scene}. For near-equal allocations, each desktop evaluation and mobile run uses the same STE export. Camera-0 RGB8 PSNR versus RTX~5090 is 49.73 and 52.98\,dB for the examples (g--h), and 48.78--58.68\,dB over all six exports. Native P3 versus expanded FP16 is a separate control.}
+  \label{fig:teaser}
+\end{figure*}
+
+% ------------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+3D Gaussian Splatting~\cite{kerbl20233dgs} uses view-dependent ellipsoids. Our 236\,B count excludes unused normals and file overhead. Archive compression~\cite{morgenstern2024sog,morgenstern2026kissgs} and GPU residency have different denominators. We report payload, allocated assets and working storage separately.
+
+Modern mobile GPUs include dedicated Texture Mapping Units (TMUs) that decode ARM Adaptive Scalable Texture Compression (ASTC)~\cite{khronos_astc} in hardware at $O(1)$ random access with zero CPU decompression. Keeping 3DGS attributes resident in hardware-compressed textures is therefore a natural fit for mobile rendering.
+
+\paragraph{Prior Art and Scope Boundaries.}
+We explicitly position our study relative to established public works and industry specifications:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+  \item Pranckevi\v{c}ius~\cite{aras2023splats} arranged 256 splats per $16\times16$ Morton-ordered chunk. BC7 operates on $4\times4$ texel blocks.
+  \item \textbf{Compact resident formats:} Niedermayr et al.~\cite{niedermayr2024compressed} and PlayCanvas SOG~\cite{morgenstern2024sog,playcanvas2025sog} avoid expanding primitives back to 236\,B FP32 at runtime via compact quantized buffers or 2D attribute grids.
+  \item Said and Rauwendaal~\cite{said2026qualcomm} evaluated BC1/BC7 for SH. Chapter~8 of T/UWA~050-2026 defines Efficient Gaussian Splat Coding (EGSC). Its reference implementation supports ASTC-coded SH~\cite{uwa2026egsc}.
+  \item KISS-GS~\cite{morgenstern2026kissgs} combines compaction, representative assignment smoothing and optional codec-aware fine-tuning.
+\end{itemize}
+
+Given that SH residency in hardware textures is already established, we do \emph{not} claim the first hardware-compressed or mobile ASTC 3DGS format. Instead, we address the open systems and encoding questions left unresolved by prior work:
+\begin{enumerate}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
+  \item Which core attributes benefit from paired ASTC coding?
+  \item How do weight budgets and equivalent axis choices constrain geometry coding?
+  \item How does working storage scale when we increase the point count?
+\end{enumerate}
+
+We compare four layouts, audit ASTC block modes and account for point- and pair-dependent allocations in a mobile Vulkan compute pipeline.
+
+% ------------------------------------------------------------------------------
+\section{Heterogeneous Native ASTC Layouts}
+\label{sec:method}
+
+\subsection{Channel pairing and SH cost}
+Scale and quaternion coordinates can vary independently. Shared interpolation weights can couple their errors within a partition. BC7 and ASTC support multiple partitions. For scalar pairs, \texttt{-esw rrrg} replicates one scalar in RGB and places the other in alpha. The shader samples R and A. The software output swizzle \texttt{-dsw ra01} does not select the encoder's plane count. Only P3 isolates RGB DC in its own core layer.
+
+The 45 non-DC SH scalars cost 180 of 236 FP32 bytes. We use 3, 5 and 7 RGB layers for degrees 1, 2 and 3. On an $S\times S$ grid let $n_b=\lceil S/b\rceil^2$. The SH payload is
+\[
+ B_{\rm SH}=16(3n_8+5n_{10}+7n_{12})\ \mathrm{bytes}.
+\]
+The asymptotic rate is 2.3278\,B/splat. We use 2.34 as a nominal rate.
+
+\subsection{Zero-Index-Bit Klein-4 Canonicalization and \texorpdfstring{$\tau$}{tau} Sensitivity}
+For distinct ordered scales the covariance admits four proper axis sign flips. Joint axis and scale permutations give 24 oriented frames, or 48 quaternion--scale encodings with the double cover~\cite{morgenstern2026kissgs}. For a unit quaternion, right multiplication by $1,i,j,k$ gives scalar parts $w,-x,-y,-z$. Using $q\sim-q$, choose $w'=\max(|w|,|x|,|y|,|z|)\ge1/2$. Each retained coordinate satisfies $2u^2\le(w')^2+u^2\le1$. We omit the scalar index. The condition $w'\ge1/2$ alone would not imply this bound.
+
+For decoded $v$, form $\tilde q=(\sqrt{\max(0,1-\|v\|^2)},v)$ and normalize $\hat q=\tilde q/\|\tilde q\|$. Overflow means $\|v\|>1$ before clamping. For $w\ge\tau>0$, $\|\nabla_v w\|=\|v\|/w\le\sqrt{1-\tau^2}/\tau$. Representative error $2\arccos(\min(1,|\langle q,\hat q\rangle|))$ differs from shape error. The P4 training path permits a block search with $\tau=0.25$. Subsequent searches need their own coordinate bounds.
+
+\subsection{Candidate layouts}
+For $N=S^2$, P3 packs FP16 positions and two U8 quaternion coordinates in $8N$ bytes, with the third coordinate in $4\lceil N/4\rceil$ bytes. All tested grids give $9N$ bytes. Table~\ref{tab:layouts} uses $r,g,b$ for DC, $o$ for opacity logit and $\ell_i$ for log-scale.
+
+\begin{table}[t]
+\centering
+\caption{Nominal rates include the non-DC SH pyramid for P1--P4. Each compressed SSBO includes 6\,B of FP16 position.}
+\label{tab:layouts}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}l r l l@{}}
+\toprule
+\textbf{Layout} & \textbf{B/pt} & \textbf{SSBO Payload} & \textbf{Core ASTC $4{\times}4$} \\
+\midrule
+P0 FP16 & 120.00 & FP16 incl.\ 2\,B pad & None \\
+P1 Hybrid-U8 & $\approx18.34$ & 16\,B incl.\ U8 core & None \\
+P2 Col4+GeomU8 & $\approx16.34$ & 12\,B incl.\ U8 geometry & $(r,g),(b,o)$ \\
+P3 Scl4+QU8 & $\approx14.34$ & 9\,B incl.\ U8 quaternion & RGB, $(\ell_0,\ell_1),(\ell_2,o)$ \\
+P4 FullASTC4 & $\approx13.34$ & 6\,B position & $(r,g),(b,o),3\times(\ell_i,q_i)$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Codec-aware training}
+We hold out indices $0,8,16,\ldots$ in filename order. Our pruning heuristic retains the top $S^2$ scores $A_i/(1+B_i/\bar B_+)^{0.45}$, where $A_i$ sums pixel contributions $T\alpha$, $B_i$ sums covered tiles over sampled training views, and $\bar B_+$ averages positive counts. The sampling stride is $\max(1,\lfloor n_{\rm train}/36\rfloor)$.
+
+After 350 warmup steps we run 1,050 straight-through estimation (STE) steps and 500 appearance steps with geometry parameters and degree-2/3 SH frozen. With targets scaled to $[0,1]$, the loss is $0.8L_1+0.2(1-\mathrm{SSIM})$. Proxy coding precedes Arm \texttt{astcenc} 5.7.1 refreshes. The four-scene trainers refresh detached codec residuals at zero-based steps 810, 890 and 970. The separate mobile STE exporter uses 900, 950 and 1000. Appearance refreshes start at zero and recur every 80 steps.
+
+% ------------------------------------------------------------------------------
+\section{Encoder Mechanisms and Continuous Symmetry}
+\label{sec:mechanisms}
+
+\subsection{ASTC block modes}
+We parsed the 2D mode grammar~\cite[Secs.~23.10 and 23.23]{khronos_astc} for eight Truck encodes ($896^2$). The $3(50{,}176)+5(32{,}400)=312{,}528$ blocks include five void extents. No block failed the mode, grid or weight-budget checks. We exclude void and reserved modes before interpreting plane flags.
+
+Integer-sequence coding of the weights allows at most 96 bits. Full-grid dual-plane $4\times4$ uses 32 weights, allowing eight levels in 96 bits. At $5\times5$, 50 weights need 100 bits even for four levels. At most three levels fit (80 bits for 50 trits).
+
+For the scale pair at medium effort, dual-plane use falls from 97.1\% to 41.4\%, and reduced grids rise from 1.0\% to 45.9\%. Of active $5\times5$ blocks, 21.62\% use $4\times5$ and 21.22\% use $5\times4$. At thorough effort 40.22\% and 31.25\% use three and four levels across all active modes. These marginal counts do not isolate a PSNR penalty.
+
+\begin{table}[t]
+\centering
+\caption{Truck block census. Counts include voids. Per-texture statistics use active blocks. DP denotes two planes and Decim a reduced spatial grid. W-bits averages the encoded weight bits across blocks, including both planes where present. The b/w column averages $\log_2 L_i$ for block alphabet size $L_i$.}
+\label{tab:headers}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}l c r r r r r@{}}
+\toprule
+\textbf{Texture (Preset)} & \textbf{Blk} & \textbf{Blocks} & \textbf{DP\%} & \textbf{Decim\%} & \textbf{W-bits} & \textbf{b/w} \\
+\midrule
+\texttt{Scale\_s0s1} (-med) & $4{\times}4$ & 50,176 & \textbf{97.1} & \textbf{1.0} & 81.1 & 2.55 \\
+\texttt{Scale\_s0s1} (-med) & $5{\times}5$ & 32,400 & \textbf{41.4} & \textbf{45.9} & 65.1 & 2.14 \\
+\texttt{Scale\_s0s1} (-tho) & $5{\times}5$ & 32,400 & 57.8 & 27.0 & 69.4 & \textbf{1.98} \\
+\texttt{SclQ\_s0q0} (-med)  & $4{\times}4$ & 50,176 & \textbf{93.4} & 1.0 & 80.6 & 2.58 \\
+\texttt{SclQ\_s0q0} (-med)  & $5{\times}5$ & 32,400 & \textbf{21.1} & 25.6 & 62.6 & 2.27 \\
+\texttt{Quat\_qxy} (-med)   & $5{\times}5$ & 32,400 & 25.1 & 29.0 & 61.9 & 2.19 \\
+\texttt{Quat\_qz} (1-pl)    & $5{\times}5$ & 32,400 & 0.0 & \textbf{1.2} & 87.5 & \textbf{3.50} \\
+\texttt{Color\_dc} (RGB)    & $4{\times}4$ & 50,176 & 81.8 & 3.2 & 66.2 & 2.27 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Scope of continuous symmetry}
+For a rotation in principal plane $(i,j)$, $\Lambda=\mathrm{diag}(s_k^2)$ gives
+\[
+\|R_\theta\Lambda R_\theta^\top-\Lambda\|_F
+=\sqrt2\,|s_i^2-s_j^2|\,|\sin\theta|.
+\]
+Equal eigenvalues permit free rotation in this plane. A small gap limits covariance perturbation. Projected error also depends on visibility.
+
+The normalized deviator $D=(\Sigma-\mathrm{tr}(\Sigma)I/3)/\|\Sigma\|_F$ has six symmetric entries and five independent components. Equivalent parameterizations and uniform positive scaling leave it unchanged. World rotation maps it to $QDQ^\top$. Proxy interpolation grids are separate from legal ASTC alphabets.
+
+SSIM and LPIPS effects need not add. Excess LPIPS recovery would require $(L_{\rm base}-L_{\rm opt})/(L_{\rm base}-L_{\rm ref})$ with matched non-geometric attributes and a positive denominator. Pairing, quantization, training and sometimes point counts change jointly. We cannot isolate the quaternion effect or infer that STE absorbs rotation freedom.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_4scene_and_headers.pdf}
+  \caption{(a--b) Four-scene LPIPS and logical payload. (c--d) ASTC plane selection, spatial decimation and mean $\log_2 L_i$ for the encodes in Table~\ref{tab:headers}.}
+  \label{fig:4scene}
+\end{figure*}
+
+
+% ------------------------------------------------------------------------------
+\section{Mobile Vulkan System and Measurement Protocol}
+\label{sec:system}
+
+\paragraph{Target and pipeline.}
+The target is an iQOO~15T (Dimensity~9500, Mali-G1-Ultra MC12). The device report lists Vulkan 1.3.305. The application requests Vulkan 1.2. The archived render modules have SPIR-V 1.5 headers. Optional UNORM8 decoding uses \texttt{VK\_EXT\_astc\_decode\_mode}. Eleven shader sources yield 15 modules including five compile-time preprocessing variants. Each layout uses 11 render pipelines, 23 dispatches and one range clear per frame.
+\begin{enumerate}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
+  \item Preprocessing keeps $z>0.2$, $\alpha>1/255$, limits Jacobian slopes to 1.3 times the half-view slopes, adds 0.30 to both projected diagonal entries and requires determinant $>10^{-6}$. For $d=\min(3,\sqrt{2\ln(255\alpha)})$, clamp $d\sqrt{\Sigma_{jj}}$ to $[1,\max(W,H)/2]$ in pixels. Both caps can omit above-threshold contributions. Store a 48\,B record and reuse one integer tile rectangle.
+  \item Three scan dispatches generate offsets and indirect arguments. One emit dispatch packs 13 tile bits and the exponent and top 11 fraction bits of positive FP32 center depth. The code is monotone with ties and relative truncation error below $2^{-11}$ for retained centers. It approximates center order. Limits are 8192 tiles total and 256 per axis.
+  \item Four 8-bit LSD radix passes each use four dispatches. Scatter declares 9\,KiB of shared arrays. In dedicated diagnostic runs outside timed loops, we save the emitted pairs before sorting and verify exact sorted keys, stable ID order, tile ranges, and unclamped pair counts against a CPU stable sort.
+  \item One range dispatch precedes one $16\times16$ raster dispatch. Three shared arrays use 12\,KiB plus a 32-bit counter. Batches of 256 splats blend front to back until $T<10^{-4}$ or exhaustion, producing RGBA8.
+\end{enumerate}
+
+\paragraph{Verification and Accounting Definitions.}
+We explicitly synchronize tile-range reuse across frames and GPU writes before host readback. In separate diagnostic runs across all 26 evaluated mobile configurations (208 view checks total), we compare each of eight batched view outputs with its individually submitted RGBA8 reference. For each diagnostic view, we preserve the emitted pairs, compare the sorted keys and IDs against a CPU stable sort, verify all tile ranges, and check that raw and dispatched pair counts agree. These diagnostics execute outside the reported performance measurements. Native P3 and its same-codeword RGBA16F expansion produced identical exported RGB8 images on all eight tested views of both mobile scenes. For the six STE exports, camera-0 mobile-to-desktop RGB8 PSNR spans 48.78--58.68\,dB, and the largest absolute difference between their respective PSNRs against ground truth is about 0.06\,dB.
+
+The accounted steady-state footprint sums Vulkan allocation sizes for nonempty assets, projected records, scan and sort scratch including ranges, and the framebuffer. It excludes placeholders, UBOs, pipeline and command objects, driver-private memory, upload and expansion transients, host data, readbacks and process RSS. Each configuration probes eight views and sets pair capacity $C=\max(65536,\lfloor1.05P_{\max}+4096\rfloor)$. Dispatch may clamp raw counts to $C$. Other trajectories may need resizing.
+
+The headless protocol uses one initial top-of-pipe timestamp and five bottom-of-pipe timestamps per frame, sharing frame boundaries (41 queries per eight views). The host waits and reads queries after each batch. GPU intervals exclude host gaps, uploads, presentation and composition. Each of three interleaved rounds uses 700\,ms preheat, eight warmup frames and four cycles of eight fixed views. Report the median and range of round means and nearest-rank P95 values ($X_{(31)}$ of 32). This tail describes the selected views.
+
+% ------------------------------------------------------------------------------
+\section{Experimental Evaluation}
+\label{sec:eval}
+
+\subsection{Four-Scene Quality Evaluation}
+Table~\ref{tab:4scene} reports full-test PSNR, SSIM and VGG LPIPS~\cite{zhang2018lpips} for Truck and Train~\cite{knapitsch2017tanks}, Playroom and DrJohnson~\cite{hedman2018deep}. At equal counts P3 uses about 21.8\% less payload than P1 at a macro PSNR cost of 0.20\,dB. At near-equal payload the macro LPIPS values for P1--P3 are 0.2583, 0.2555 and 0.2553. P2 has lower LPIPS than P3 on Truck and Train, P3 on Playroom and DrJohnson. A 0.0002 macro gap cannot establish a general ordering or scene-class rule.
+
+\begin{table*}[t]
+\centering
+\caption{Four-scene STE evaluation. Entries give logical payload in decimal MB including ASTC edge blocks, then PSNR (dB), SSIM and VGG LPIPS. Vulkan allocations include device-dependent alignment and are reported separately where measured.}
+\label{tab:4scene}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l l c c c c@{}}
+\toprule
+\textbf{Scene (R0, 236\,B)} & \textbf{Regime} & P1 ($\approx18.34$\,B) & P2 ($\approx16.34$\,B) & P3 ($\approx14.34$\,B) & P4 ($\approx13.34$\,B) \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{\textbf{Truck} (Out, $979{\times}546$)\\382.2\,MB: 25.59 / .8949 / .1388}}
+ & Eq-Pts ($896^2$) & 14.7\,M: 25.33/.8801/.1637 & 13.1\,M: 25.24/.8771/.1684 & 11.5\,M: 25.07/.8728/.1755 & 10.7\,M: 24.83/.8629/.1874 \\
+ & Eq-Bytes ($\approx$15\,M) & 14.7\,M: 25.33/.8801/.1637 & \textbf{15.1\,M: 25.36/.8812/.1628} & 15.1\,M: 25.33/.8805/.1649 & 14.9\,M: 25.22/.8735/.1725 \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{\textbf{Train} (Out, $980{\times}545$)\\572.9\,MB: 21.09 / .8282 / .2006}}
+ & Eq-Pts ($1104^2$) & 22.4\,M: 21.71/.8145/.2315 & 19.9\,M: 21.64/.8112/.2365 & 17.5\,M: 21.49/.8078/.2425 & 16.3\,M: 21.27/.7971/.2541 \\
+ & Eq-Bytes ($\approx$22.3\,M) & 22.4\,M: 21.71/.8145/.2315 & \textbf{22.3\,M: 21.69/.8158/.2300} & 22.3\,M: 21.66/.8162/.2312 & 22.4\,M: 21.40/.8089/.2401 \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{\textbf{Playroom} (In, $1264{\times}832$)\\341.2\,MB: 30.40 / .9165 / .2920}}
+ & Eq-Pts ($848^2$) & 13.2\,M: 30.56/.9116/.3118 & 11.8\,M: 30.50/.9108/.3132 & 10.3\,M: 30.41/.9094/.3163 & 9.6\,M: 30.20/.9045/.3309 \\
+ & Eq-Bytes ($\approx$13.2\,M) & 13.2\,M: 30.56/.9116/.3118 & 13.1\,M: 30.63/.9126/.3078 & \textbf{13.2\,M: 30.63/.9131/.3057} & 13.1\,M: 30.51/.9095/.3160 \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{\textbf{DrJohnson} (In, $1332{\times}876$)\\689.7\,MB: 29.76 / .9142 / .2920}}
+ & Eq-Pts ($1200^2$) & 26.4\,M: 29.03/.9013/.3261 & 23.5\,M: 28.97/.9004/.3280 & 20.6\,M: 28.85/.8989/.3314 & 19.2\,M: 28.69/.8947/.3447 \\
+ & Eq-Bytes ($\approx$26.5\,M) & 26.4\,M: 29.03/.9013/.3261 & 26.8\,M: 29.10/.9034/.3214 & \textbf{26.5\,M: 29.10/.9046/.3194} & 26.4\,M: 29.00/.9020/.3290 \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{\textbf{4-Scene Macro Avg}\\496.5\,MB: 26.71 / .8885 / .2309}}
+ & \textbf{Eq-Pts (50\% RDO)} & 19.2\,M: 26.66/.8769/.2583 & 17.1\,M: 26.59/.8749/.2615 & 15.0\,M: 26.46/.8722/.2664 & 13.9\,M: 26.25/.8648/.2793 \\
+ & \textbf{Eq-Bytes ($\approx$19.2\,M)} & 19.2\,M: 26.66/.8769/.2583 & 19.3\,M: 26.70/.8782/.2555 & 19.3\,M: 26.68/.8786/.2553 & 19.2\,M: 26.54/.8735/.2644 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Isolated Preprocess Microbenchmarks (Desktop \& Mobile)}
+At equal counts on RTX~5090, BC5+BC1 reduced stored attributes from 381.8 to 29.9\,MB (92.2\%) and sequential preprocessing from 0.302 to 0.069\,ms ($\approx4.4\times$). Off-chip traffic was not measured. The following mobile microbenchmarks use ASTC.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+  \item P3 uses 11.56/20.66\,MB versus 122.8/220.3\,MB for expansion of all 18 layers to RGBA16F ($9+18\times8=153$\,B/splat). Splitting two layers into RG16F would give 145\,B/splat (116.4/208.8\,MB), a storage estimate only. Sequential P50 falls from 3.00/5.20 to 0.75/1.31\,ms ($\approx4\times$). Gather speedups are $12.5\times/9.3\times$.
+  \item Across the observed operating-point change on DrJohnson, native layouts show $1.77$--$2.05\times$ speedups versus $1.00$--$1.02\times$ for controls. Thermal status alone cannot establish constant clocks.
+  \item Gather P50 is 1.08/0.58\,ms for P1 versus 2.42/1.25\,ms for P3. Additional texture requests and lower locality are hypotheses.
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_fullframe_breakdown.pdf}
+  \caption{(a) Five GPU intervals grouped into four bars per configuration; labels above bars report the independent round-median frame mean (stage medians need not sum to the frame median). Scan+Bin includes emission and clearing; Sort+Ranges combines radix sort and range identification. (b) DrJohnson footprint. (c--d) Isolated preprocessing microbenchmark and operating-point sensitivity.}
+  \label{fig:breakdown}
+\end{figure*}
+
+\subsection{End-to-End Equal-Points Benchmark (Suite 2B-1)}
+Table~\ref{tab:suite1} uses frozen warmup models. Versus P3 expanded to RGBA16F, native P3 saves 111.3/199.7\,MB (53.5/55.7\%) with $1.11\times/1.08\times$ GPU speedups. Versus RGBA8 expansion it saves 35.7/37.8\%. Deferred SH is a separate P0 control. Preprocessing and whole-frame reductions are 1.01 and 1.45\,ms on Truck, 3.35 and 3.01\,ms on DrJohnson.
+
+For equal-count native P1--P3, sort, ranges and rasterization account for about 82--83\% of frame time, while working buffers and the framebuffer occupy 84--88\% of the footprint. P3 saves 3.4/3.8\% versus P1. Median round means differ by 0.28/0.41\,ms, while round ranges overlap on DrJohnson and remain within 1.4\% on both scenes. Quantization can change pair counts at fixed point counts. We infer no robust latency advantage.
+
+\begin{table*}[t]
+\centering
+\caption{Suite 2B-1. Synchronized equal-count runs on iQOO~15T. MB are decimal. Work includes projected records, all scratch and the framebuffer. Frame and stage means are summarized separately across three rounds.}
+\label{tab:suite1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l r r r l l l@{}}
+\toprule
+\textbf{Scene / Layout} & Asset & Work & Peak & Mean ms [range] & P95 ms [range] & Prep / Scan+Bin / Sort+Ranges / Rast (ms) \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{Truck} ($896^2$, 802k splats, $979{\times}546$)} \\
+\texttt{P0\_NoDefer} & 96.3 & 85.1 & 181.5 & 26.86 \texttt{[26.86-27.00]} & 28.49 \texttt{[28.47-28.86]} & 5.12 / 1.50 / 7.41 / 12.87 \\
+\texttt{P0\_FP16} (defSH) & 96.3 & 85.1 & 181.5 & 25.42 \texttt{[21.86-26.23]} & 27.18 \texttt{[23.41-27.98]} & 4.11 / 1.44 / 7.03 / 12.83 \\
+\texttt{P3\_Exp\_FP16} & 122.8 & 85.0 & 207.8 & 27.37 \texttt{[27.29-28.98]} & 29.08 \texttt{[28.65-33.33]} & 5.63 / 1.36 / 7.36 / 12.87 \\
+\texttt{P3\_Exp\_U8} & 65.0 & 85.2 & 150.2 & 25.37 \texttt{[25.32-26.19]} & 27.64 \texttt{[26.99-28.05]} & 4.28 / 1.29 / 7.21 / 12.88 \\
+\texttt{P1\_HybridU8} & 14.8 & 85.1 & 99.9 & 24.83 \texttt{[24.71-24.96]} & 26.67 \texttt{[26.27-26.76]} & 2.44 / 1.92 / 7.56 / 12.87 \\
+\texttt{P2\_Col4\_GeomU8} & 13.2 & 85.2 & 98.3 & 24.60 \texttt{[23.40-24.66]} & 26.17 \texttt{[25.10-26.36]} & 2.35 / 1.91 / 7.45 / 12.90 \\
+\textbf{\texttt{P3\_Scl4\_QU8}} & \textbf{11.6} & 85.0 & \textbf{96.5} & \textbf{24.55} \texttt{[20.83-24.68]} & \textbf{26.14} \texttt{[22.28-26.24]} & 2.32 / 1.95 / 7.41 / 12.86 \\
+\texttt{P4\_FullASTC4} & 10.8 & 85.2 & 95.9 & 24.29 \texttt{[20.89-24.78]} & 26.37 \texttt{[22.67-26.44]} & 2.31 / 1.62 / 6.99 / 12.92 \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{DrJohnson} ($1200^2$, 1.44M splats, $1332{\times}876$)} \\
+\texttt{P0\_NoDefer} & 172.8 & 138.5 & 311.3 & 34.71 \texttt{[34.66-35.68]} & 47.53 \texttt{[44.56-48.82]} & 8.03 / 1.62 / 8.81 / 16.35 \\
+\texttt{P0\_FP16} (defSH) & 172.8 & 138.5 & 311.3 & 31.70 \texttt{[31.50-32.07]} & 43.76 \texttt{[42.38-44.10]} & 4.68 / 1.72 / 8.95 / 16.41 \\
+\texttt{P3\_Exp\_FP16} & 220.3 & 138.0 & 358.3 & 32.81 \texttt{[32.54-32.87]} & 44.68 \texttt{[44.46-46.78]} & 6.21 / 1.64 / 8.67 / 16.20 \\
+\texttt{P3\_Exp\_U8} & 116.6 & 138.4 & 255.1 & 32.45 \texttt{[32.35-32.48]} & 44.38 \texttt{[43.45-45.55]} & 5.53 / 1.69 / 8.83 / 16.35 \\
+\texttt{P1\_HybridU8} & 26.4 & 138.6 & 165.0 & 30.75 \texttt{[30.27-30.83]} & 41.29 \texttt{[40.27-41.79]} & 3.88 / 1.68 / 8.78 / 16.43 \\
+\texttt{P2\_Col4\_GeomU8} & 23.5 & 138.6 & 162.2 & 31.00 \texttt{[30.90-31.08]} & 41.09 \texttt{[40.94-41.10]} & 3.88 / 1.75 / 8.95 / 16.43 \\
+\textbf{\texttt{P3\_Scl4\_QU8}} & \textbf{20.7} & 138.0 & \textbf{158.7} & \textbf{30.35} \texttt{[29.86-30.51]} & \textbf{40.96} \texttt{[40.69-41.50]} & 3.76 / 1.70 / 8.67 / 16.25 \\
+\texttt{P4\_FullASTC4} & 19.2 & 138.0 & 157.2 & 30.66 \texttt{[30.10-30.69]} & 40.34 \texttt{[40.24-41.20]} & 3.61 / 1.75 / 8.87 / 16.22 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Near-equal allocated assets (Suite 2B-2)}
+Six dedicated STE exports pair desktop quality with mobile measurements within each row of Table~\ref{tab:suite2}. They differ from the four-scene training instances by up to 0.02\,dB PSNR and 0.0006 LPIPS at displayed precision. Relative to P1, displayed P2/P3 allocations are higher by 1.90/2.23\% on Truck and 1.36/0.68\% on DrJohnson.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+  \item P3 versus P1 reverses the footprint ordering between equal counts and near-equal assets. With 30.6/28.4\% more primitives, $48\Delta N$ adds 11.80/19.66\,MB and three count, rectangle and offset arrays add $12\Delta N$ or 2.95/4.92\,MB. Together these explain about 77/89\% of the 19.1/27.7\,MB increase. The balance includes pair capacity, assets and alignment.
+  \item P3 versus P1 raises mean time by 16.0/8.5\%, reduces reciprocal-mean FPS by 13.8/7.9\% and raises pooled P95 by 18.0/10.7\%. On Truck P2 beats P3 in the three quality metrics, mean, P95 and footprint. On DrJohnson P3 leads SSIM and LPIPS, while P2 leads PSNR. P3 trades 2.69\,ms and 27.7\,MB for 0.0064 lower LPIPS versus P1.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{Suite 2B-2. Synchronized runs on the six STE exports. Desktop quality uses the full test set. The last column compares camera-0 RGB8 renders. $P_{\max}$ is the maximum raw pair count across eight probes, distinct from the mean and capacity.}
+\label{tab:suite2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l r r r l l c r@{}}
+\toprule
+\textbf{STE pack} & Asset (MB) & Peak (MB vs P1) & $P_{\max}$ & Mean ms [range] ($\Delta t$/FPS) & P95 ms [range] (vs P1) & PSNR / SSIM / LPIPS & Mali vs 5090 (dB) \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{Truck} ($\approx 15.0$\,MB STE asset budget)} \\
+\texttt{P1 @ $896^2$} (0.80M) & 14.77 & 100.3 (+0.0\%) & 1.96M & 24.97 \texttt{[24.87-25.22]} (base) & 26.46 \texttt{[26.44-26.63]} (+0.0\%) & 25.33 / .8799 / .1640 & 51.60\,dB \\
+\texttt{P2 @ $960^2$} (0.92M) & 15.05 & 109.8 (+9.5\%) & 2.08M & 26.98 \texttt{[26.84-27.24]} (+8.1\%/-7.5\%) & 28.87 \texttt{[28.72-29.00]} (+9.1\%) & \textbf{25.37 / .8811 / .1628} & 49.73\,dB \\
+\texttt{P3 @ $1024^2$} (1.05M) & 15.10 & \textbf{119.4 (+19.0\%)} & 2.19M & 28.97 \texttt{[28.89-29.09]} (+16.0\%/-13.8\%) & \textbf{31.22} \texttt{[30.98-31.44]} (\textbf{+18.0\%}) & 25.35 / .8800 / .1655 & 48.78\,dB \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{DrJohnson} ($\approx 26.5$\,MB STE asset budget)} \\
+\texttt{P1 @ $1200^2$} (1.44M) & 26.42 & 166.2 (+0.0\%) & 2.72M & 31.41 \texttt{[31.37-31.55]} (base) & 42.33 \texttt{[41.90-42.58]} (+0.0\%) & 29.02 / .9012 / .3262 & 58.68\,dB \\
+\texttt{P2 @ $1280^2$} (1.64M) & 26.78 & 180.3 (+8.5\%) & 2.82M & 33.29 \texttt{[32.92-33.41]} (+6.0\%/-5.7\%) & 44.73 \texttt{[44.60-45.12]} (+5.7\%) & 29.10 / .9033 / .3219 & 53.38\,dB \\
+\texttt{P3 @ $1360^2$} (1.85M) & 26.60 & \textbf{193.9 (+16.7\%)} & 2.89M & 34.10 \texttt{[33.99-34.31]} (+8.5\%/-7.9\%) & \textbf{46.85} \texttt{[46.69-47.73]} (\textbf{+10.7\%}) & \textbf{29.08 / .9045 / .3198} & 52.98\,dB \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ------------------------------------------------------------------------------
+\section{Discussion, Limitations, and Outlook}
+\label{sec:discussion}
+
+\paragraph{Resource model.}
+Each additional point requires 48 bytes of projected data and 12 bytes of indexing arrays before pair-dependent storage. For $K$ resident assets sharing one active workspace, a capacity model is $M=\sum_k A_k+W_{\rm active}$. Savings add only if the active workspace stays fixed. We have no multi-asset measurements.
+
+\paragraph{Limitations.}
+The study covers four quality scenes and one target mobile backend. Device-specific timings cannot establish portability. Without counters we cannot attribute stalls to DRAM, cache or texture units. A matched compact runtime baseline remains open.
+
+\paragraph{Conditional bounds.}
+Holding the equal-count P3 workload and stage costs fixed, halving 24.55/30.35\,ms requires 12.28/15.17\,ms, below rasterization alone (12.86/16.25\,ms). Removing the projected records alone leaves about 58.0/89.6\,MB, above half of 96.5/158.7\,MB. Changing the workload or backend, for example via stochastic rasterization~\cite{kheradmand2025stochasticsplats}, changes these bounds.
+
+% ------------------------------------------------------------------------------
+\FloatBarrier
+\raggedbottom
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}

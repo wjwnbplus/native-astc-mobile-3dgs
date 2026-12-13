@@ -1,0 +1,15 @@
+*.gspk
+*.ply
+*.ppm
+*.spv
+*.o
+*.exe
+/render
+/build/
+__pycache__/
+*.aux
+*.log
+*.out
+*.blg
+*.fls
+*.fdb_latexmk

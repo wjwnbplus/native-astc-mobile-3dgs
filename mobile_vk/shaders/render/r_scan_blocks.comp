@@ -1,0 +1,56 @@
+#version 450
+// P0-4 Step 2B Pass 2a: Block Exclusive Prefix Sum (1024 uints per WG = 256 threads x 4)
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(push_constant) uniform PC { uint N; uint num_blocks; uint max_pairs; uint pad; } pc;
+layout(std430, set = 0, binding = 0) readonly  buffer InBuf    { uint tile_counts[]; };
+layout(std430, set = 0, binding = 1) writeonly buffer OutBuf   { uint tile_offsets[]; };
+layout(std430, set = 0, binding = 2) writeonly buffer BSumBuf  { uint block_sums[]; };
+
+shared uint s_scan[256];
+
+void main() {
+    uint lid = gl_LocalInvocationID.x;
+    uint wg  = gl_WorkGroupID.x;
+    uint base = wg * 1024u + lid * 4u;
+
+    uint v0 = (base + 0u < pc.N) ? tile_counts[base + 0u] : 0u;
+    uint v1 = (base + 1u < pc.N) ? tile_counts[base + 1u] : 0u;
+    uint v2 = (base + 2u < pc.N) ? tile_counts[base + 2u] : 0u;
+    uint v3 = (base + 3u < pc.N) ? tile_counts[base + 3u] : 0u;
+
+    uint p1 = v0;
+    uint p2 = p1 + v1;
+    uint p3 = p2 + v2;
+    uint tsum = p3 + v3;
+
+    s_scan[lid] = tsum;
+    memoryBarrierShared(); barrier();
+
+    // Blelloch exclusive scan over 256 threads
+    for (uint off = 1u; off < 256u; off <<= 1u) {
+        uint idx = (lid + 1u) * (off << 1u) - 1u;
+        if (idx < 256u) s_scan[idx] += s_scan[idx - off];
+        memoryBarrierShared(); barrier();
+    }
+    if (lid == 0u) {
+        block_sums[wg] = s_scan[255];
+        s_scan[255] = 0u;
+    }
+    memoryBarrierShared(); barrier();
+    for (uint off = 128u; off >= 1u; off >>= 1u) {
+        uint idx = (lid + 1u) * (off << 1u) - 1u;
+        if (idx < 256u) {
+            uint tmp = s_scan[idx - off];
+            s_scan[idx - off] = s_scan[idx];
+            s_scan[idx] += tmp;
+        }
+        memoryBarrierShared(); barrier();
+    }
+
+    uint b_off = s_scan[lid];
+    if (base + 0u < pc.N) tile_offsets[base + 0u] = b_off;
+    if (base + 1u < pc.N) tile_offsets[base + 1u] = b_off + p1;
+    if (base + 2u < pc.N) tile_offsets[base + 2u] = b_off + p2;
+    if (base + 3u < pc.N) tile_offsets[base + 3u] = b_off + p3;
+}

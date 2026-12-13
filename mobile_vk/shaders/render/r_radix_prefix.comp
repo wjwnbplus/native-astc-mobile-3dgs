@@ -1,0 +1,47 @@
+#version 450
+// P0-4 Step 2B Pass 4b: 256-WG Coalesced Exclusive Scan per Digit over hist_buf[d * num_wgs + wg]
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(std430, set = 0, binding = 0) readonly  buffer IndBuf  { uint ind_data[]; };
+layout(std430, set = 0, binding = 1) buffer           HistBuf { uint hist_buf[]; };
+layout(std430, set = 0, binding = 2) writeonly buffer DTotBuf { uint digit_totals[]; };
+
+shared uint s_scan[256];
+
+void main() {
+    uint lid = gl_LocalInvocationID.x;
+    uint d   = gl_WorkGroupID.x; // 0..255
+    uint num_wgs = ind_data[9];
+    uint base = d * num_wgs;
+    uint running = 0u;
+
+    for (uint start = 0u; start < num_wgs; start += 256u) {
+        uint w = start + lid;
+        uint val = (w < num_wgs) ? hist_buf[base + w] : 0u;
+        s_scan[lid] = val;
+        memoryBarrierShared(); barrier();
+        for (uint off = 1u; off < 256u; off <<= 1u) {
+            uint k = (lid + 1u) * (off << 1u) - 1u;
+            if (k < 256u) s_scan[k] += s_scan[k - off];
+            memoryBarrierShared(); barrier();
+        }
+        uint csum = s_scan[255];
+        memoryBarrierShared(); barrier();
+        if (lid == 0u) s_scan[255] = 0u;
+        memoryBarrierShared(); barrier();
+        for (uint off = 128u; off > 0u; off >>= 1u) {
+            uint k = (lid + 1u) * (off << 1u) - 1u;
+            if (k < 256u) {
+                uint tmp = s_scan[k - off];
+                s_scan[k - off] = s_scan[k];
+                s_scan[k] += tmp;
+            }
+            memoryBarrierShared(); barrier();
+        }
+        if (w < num_wgs) hist_buf[base + w] = running + s_scan[lid];
+        running += csum;
+        memoryBarrierShared(); barrier();
+    }
+
+    if (lid == 0u) digit_totals[d] = running;
+}

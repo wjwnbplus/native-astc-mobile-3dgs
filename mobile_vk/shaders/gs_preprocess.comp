@@ -1,0 +1,384 @@
+#version 450
+// P0-4 Unified 3DGS Preprocess Compute Shader (compiled with -DLAYOUT_ID=0..4)
+// Supports:
+//   - All 5 frozen layouts (0=FP16, 1=Hybrid-U8, 2=ColASTC4+GeomU8, 3=Scl4+QU8, 4=FullASTC4)
+//   - Sequential texture order OR real visible-ID gather (mode_flags bit 0)
+//   - Conservative frustum+radius culling with DEFERRED 15-layer SH fetch (mode_flags bit 1)
+//   - Per-splat golden sentinel readback for exact CPU-vs-GPU accuracy audit (mode_flags bit 2)
+//   - Band-by-band SH accumulation (minimal register pressure on Arm Mali-G1-Ultra MC12!)
+
+layout(local_size_x = 128, local_size_y = 1, local_size_z = 1) in;
+
+#ifndef LAYOUT_ID
+#define LAYOUT_ID 3
+#endif
+
+const float C0 = 0.28209479177387814;
+const float C1 = 0.4886025119029199;
+const float C2_0 =  1.0925484305920792;
+const float C2_1 = -1.0925484305920792;
+const float C2_2 =  0.31539156525252005;
+const float C2_3 = -1.0925484305920792;
+const float C2_4 =  0.5462742152960396;
+const float C3_0 = -0.5900435899266435;
+const float C3_1 =  2.890611442640554;
+const float C3_2 = -0.4570457994644658;
+const float C3_3 =  0.3731763325901154;
+const float C3_4 = -0.4570457994644658;
+const float C3_5 =  1.445305721320277;
+const float C3_6 = -0.5900435899266435;
+
+layout(std140, set = 0, binding = 0) uniform Uniforms {
+    uvec4 dims;        // x=S, y=N, z=dispatch_count, w=mode_flags (b0=vis_ids, b1=deferred_sh, b2=golden, b3=eval_sh)
+    uvec4 img_wh;      // x=out_w, y=out_h, z=n_golden, w=0
+    vec4  cam_intr;    // fx, fy, cx, cy
+    vec4  R_row0;      // R[0,0..2], t.x
+    vec4  R_row1;      // R[1,0..2], t.y
+    vec4  R_row2;      // R[2,0..2], t.z
+    vec4  cam_center;  // xyz
+    vec4  dc_lo;       // rgb, w=op_lo
+    vec4  dc_hi;       // rgb, w=op_hi
+    vec4  sc_lo;       // xyz
+    vec4  sc_hi;       // xyz
+    vec4  q_lo;        // xyz
+    vec4  q_hi;        // xyz
+    vec4  sh_lo[15];
+    vec4  sh_hi[15];
+} u;
+
+// Layout-specific tightly-aligned SSBOs (zero 8-bit/16-bit SSBO extension needed!)
+#if LAYOUT_ID == 0
+layout(std430, set = 0, binding = 1) readonly buffer SSBO0 { uvec2 pos_opa[]; };   // 8 B/pt (4xFP16)
+layout(std430, set = 0, binding = 2) readonly buffer SSBO1 { uvec4 scl_rot[]; };   // 16 B/pt (8xFP16)
+layout(std430, set = 0, binding = 3) readonly buffer SSBO2 { uint  dc_sh[]; };     // 96 B/pt (24 uint32 = 48 FP16)
+#elif LAYOUT_ID == 1
+layout(std430, set = 0, binding = 1) readonly buffer SSBO0 { uvec4 hyb_main[]; };  // 16 B/pt
+layout(std430, set = 0, binding = 2) readonly buffer SSBO1 { uint  dummy1[]; };
+layout(std430, set = 0, binding = 3) readonly buffer SSBO2 { uint  dummy2[]; };
+#elif LAYOUT_ID == 2
+layout(std430, set = 0, binding = 1) readonly buffer SSBO0 { uvec2 main_pq[]; };   // 8 B/pt
+layout(std430, set = 0, binding = 2) readonly buffer SSBO1 { uint  qz_s012[]; };   // 4 B/pt
+layout(std430, set = 0, binding = 3) readonly buffer SSBO2 { uint  dummy2[]; };
+#elif LAYOUT_ID == 3
+layout(std430, set = 0, binding = 1) readonly buffer SSBO0 { uvec2 main_pq[]; };   // 8 B/pt
+layout(std430, set = 0, binding = 2) readonly buffer SSBO1 { uint  qz4[]; };       // 1 B/pt (4 pts / uint32)
+layout(std430, set = 0, binding = 3) readonly buffer SSBO2 { uint  dummy2[]; };
+#elif LAYOUT_ID == 4
+layout(std430, set = 0, binding = 1) readonly buffer SSBO0 { uint  pos_u32[]; };   // 6 B/pt (3 FP16 packed)
+layout(std430, set = 0, binding = 2) readonly buffer SSBO1 { uint  dummy1[]; };
+layout(std430, set = 0, binding = 3) readonly buffer SSBO2 { uint  dummy2[]; };
+#endif
+
+layout(std430, set = 0, binding = 4) readonly buffer VisBuf { uint vis_ids[]; };
+
+// Observable 48-byte preprocessed 2D splat output (same across all 5 paths!)
+struct OutSplat {
+    vec4 mean2d_depth_rad; // u, v, z, rad
+    vec4 conic_opa;        // c00, c01, c11, opa
+    vec4 rgb_vis;          // r, g, b, vis (1.0 or 0.0)
+};
+layout(std430, set = 0, binding = 5) writeonly buffer OutBuf { OutSplat out_splats[]; };
+
+// Golden verification buffer (64 sentinels, 96 bytes each = 6 x vec4)
+struct GoldenOut {
+    uvec4 idx_vis_pad;  // x=idx, y=vis, z=0, w=0
+    vec4  pos_opa;      // pos.xyz, opa
+    vec4  scale_pad;    // scale.xyz, 0
+    vec4  rot;          // w, x, y, z
+    vec4  rgb_pad;      // sh_rgb.xyz, 0
+    vec4  m2d_conic;    // mean2d.xy, conic.xy
+    vec4  conic_z_pad;  // conic.z, 0, 0, 0
+};
+layout(std430, set = 0, binding = 6) readonly  buffer GoldIdxBuf { uint gold_idx[]; };
+layout(std430, set = 0, binding = 7) writeonly buffer GoldOutBuf { GoldenOut gold_out[]; };
+
+// ASTC (or matched expanded) 2D texture arrays
+// Note: for Layout 3 compact expanded A/B, core DP layers (1,2) can live in separate RG16F/RG8 image (binding 12)
+// when COMPACT_CORE_DP is defined, otherwise all core layers live in binding 8!
+layout(set = 0, binding = 8)  uniform sampler2DArray u_core_tex;
+layout(set = 0, binding = 9)  uniform sampler2DArray u_sh1_tex;
+layout(set = 0, binding = 10) uniform sampler2DArray u_sh2_tex;
+layout(set = 0, binding = 11) uniform sampler2DArray u_sh3_tex;
+
+vec3 dq3(vec3 n, vec3 lo, vec3 hi) { return mix(lo, hi, n); }
+float dq1(float n, float lo, float hi) { return mix(lo, hi, n); }
+
+vec4 decode_quat_from_xyz(vec3 qxyz) {
+    float qw = sqrt(max(0.0, 1.0 - dot(qxyz, qxyz)));
+    vec4 q = vec4(qw, qxyz);
+    return q * inversesqrt(max(dot(q, q), 1e-12));
+}
+
+mat3 quat_to_mat3(vec4 q) {
+    float w = q.x, x = q.y, y = q.z, z = q.w;
+    // GLSL mat3 is column-major; construct by rows -> transpose, or fill columns directly!
+    // Column 0: (1-2(yy+zz), 2(xy+zw), 2(xz-yw))
+    // Column 1: (2(xy-zw), 1-2(xx+zz), 2(yz+xw))
+    // Column 2: (2(xz+yw), 2(yz-xw), 1-2(xx+yy))
+    return mat3(
+        vec3(1.0 - 2.0*(y*y + z*z), 2.0*(x*y + z*w),       2.0*(x*z - y*w)),
+        vec3(2.0*(x*y - z*w),       1.0 - 2.0*(x*x + z*z), 2.0*(y*z + x*w)),
+        vec3(2.0*(x*z + y*w),       2.0*(y*z - x*w),       1.0 - 2.0*(x*x + y*y))
+    );
+}
+
+#if LAYOUT_ID == 0
+vec3 load_fp16_sh_band(uint base_u32, uint k) {
+    // dc_sh stores 48 fp16 = 24 uint32 per splat: [dc0,dc1,dc2, sh0_0,sh0_1,sh0_2, ...]
+    uint h = 3u + k * 3u; // half index in [3..47]
+    uint w0 = dc_sh[base_u32 + (h >> 1u)];
+    uint w1 = dc_sh[base_u32 + (h >> 1u) + 1u];
+    if ((h & 1u) == 0u) {
+        vec2 ab = unpackHalf2x16(w0);
+        float c = unpackHalf2x16(w1).x;
+        return vec3(ab.x, ab.y, c);
+    } else {
+        float a = unpackHalf2x16(w0).y;
+        vec2 bc = unpackHalf2x16(w1);
+        return vec3(a, bc.x, bc.y);
+    }
+}
+#endif
+
+vec3 eval_sh_deg3(uint id, ivec2 xy, vec3 pos, vec3 f_dc) {
+    vec3 rgb = C0 * f_dc + vec3(0.5);
+    vec3 dir = normalize(pos - u.cam_center.xyz);
+    float x = dir.x, y = dir.y, z = dir.z;
+
+#if LAYOUT_ID == 0
+    uint base_u32 = id * 24u;
+    vec3 s0 = load_fp16_sh_band(base_u32, 0u);
+    vec3 s1 = load_fp16_sh_band(base_u32, 1u);
+    vec3 s2 = load_fp16_sh_band(base_u32, 2u);
+    rgb += C1 * (-y * s0 + z * s1 - x * s2);
+
+    float xx = x*x, yy = y*y, zz = z*z, xy2 = x*y, yz = y*z, xz = x*z;
+    rgb += C2_0 * xy2 * load_fp16_sh_band(base_u32, 3u);
+    rgb += C2_1 * yz  * load_fp16_sh_band(base_u32, 4u);
+    rgb += C2_2 * (2.0*zz - xx - yy) * load_fp16_sh_band(base_u32, 5u);
+    rgb += C2_3 * xz  * load_fp16_sh_band(base_u32, 6u);
+    rgb += C2_4 * (xx - yy) * load_fp16_sh_band(base_u32, 7u);
+
+    rgb += C3_0 * y * (3.0*xx - yy) * load_fp16_sh_band(base_u32, 8u);
+    rgb += C3_1 * xy2 * z * load_fp16_sh_band(base_u32, 9u);
+    rgb += C3_2 * y * (4.0*zz - xx - yy) * load_fp16_sh_band(base_u32, 10u);
+    rgb += C3_3 * z * (2.0*zz - 3.0*xx - 3.0*yy) * load_fp16_sh_band(base_u32, 11u);
+    rgb += C3_4 * x * (4.0*zz - xx - yy) * load_fp16_sh_band(base_u32, 12u);
+    rgb += C3_5 * z * (xx - yy) * load_fp16_sh_band(base_u32, 13u);
+    rgb += C3_6 * x * (xx - 3.0*yy) * load_fp16_sh_band(base_u32, 14u);
+#else
+    // Band-by-band streaming accumulation directly from ASTC (8x8, 10x10, 12x12) arrays!
+    rgb += C1 * (
+        -y * dq3(texelFetch(u_sh1_tex, ivec3(xy, 0), 0).rgb, u.sh_lo[0].xyz, u.sh_hi[0].xyz)
+      +  z * dq3(texelFetch(u_sh1_tex, ivec3(xy, 1), 0).rgb, u.sh_lo[1].xyz, u.sh_hi[1].xyz)
+      -  x * dq3(texelFetch(u_sh1_tex, ivec3(xy, 2), 0).rgb, u.sh_lo[2].xyz, u.sh_hi[2].xyz)
+    );
+    float xx = x*x, yy = y*y, zz = z*z, xy2 = x*y, yz = y*z, xz = x*z;
+    rgb += C2_0 * xy2                * dq3(texelFetch(u_sh2_tex, ivec3(xy, 0), 0).rgb, u.sh_lo[3].xyz, u.sh_hi[3].xyz);
+    rgb += C2_1 * yz                 * dq3(texelFetch(u_sh2_tex, ivec3(xy, 1), 0).rgb, u.sh_lo[4].xyz, u.sh_hi[4].xyz);
+    rgb += C2_2 * (2.0*zz - xx - yy) * dq3(texelFetch(u_sh2_tex, ivec3(xy, 2), 0).rgb, u.sh_lo[5].xyz, u.sh_hi[5].xyz);
+    rgb += C2_3 * xz                 * dq3(texelFetch(u_sh2_tex, ivec3(xy, 3), 0).rgb, u.sh_lo[6].xyz, u.sh_hi[6].xyz);
+    rgb += C2_4 * (xx - yy)          * dq3(texelFetch(u_sh2_tex, ivec3(xy, 4), 0).rgb, u.sh_lo[7].xyz, u.sh_hi[7].xyz);
+
+    rgb += C3_0 * y * (3.0*xx - yy)               * dq3(texelFetch(u_sh3_tex, ivec3(xy, 0), 0).rgb, u.sh_lo[8].xyz,  u.sh_hi[8].xyz);
+    rgb += C3_1 * xy2 * z                         * dq3(texelFetch(u_sh3_tex, ivec3(xy, 1), 0).rgb, u.sh_lo[9].xyz,  u.sh_hi[9].xyz);
+    rgb += C3_2 * y * (4.0*zz - xx - yy)          * dq3(texelFetch(u_sh3_tex, ivec3(xy, 2), 0).rgb, u.sh_lo[10].xyz, u.sh_hi[10].xyz);
+    rgb += C3_3 * z * (2.0*zz - 3.0*xx - 3.0*yy)  * dq3(texelFetch(u_sh3_tex, ivec3(xy, 3), 0).rgb, u.sh_lo[11].xyz, u.sh_hi[11].xyz);
+    rgb += C3_4 * x * (4.0*zz - xx - yy)          * dq3(texelFetch(u_sh3_tex, ivec3(xy, 4), 0).rgb, u.sh_lo[12].xyz, u.sh_hi[12].xyz);
+    rgb += C3_5 * z * (xx - yy)                   * dq3(texelFetch(u_sh3_tex, ivec3(xy, 5), 0).rgb, u.sh_lo[13].xyz, u.sh_hi[13].xyz);
+    rgb += C3_6 * x * (xx - 3.0*yy)               * dq3(texelFetch(u_sh3_tex, ivec3(xy, 6), 0).rgb, u.sh_lo[14].xyz, u.sh_hi[14].xyz);
+#endif
+    return max(rgb, vec3(0.0));
+}
+
+void main() {
+    uint tid = gl_GlobalInvocationID.x;
+    uint flags = u.dims.w;
+    bool is_golden = (flags & 4u) != 0u;
+    uint lim = is_golden ? u.img_wh.z : u.dims.z;
+    if (tid >= lim) return;
+
+    uint id = is_golden ? gold_idx[tid] : (((flags & 1u) != 0u) ? vis_ids[tid] : tid);
+    uint S = u.dims.x;
+    ivec2 xy = ivec2(int(id % S), int(id / S));
+
+    // =========================================================================
+    // Stage 1: Decode Geometry + Opacity ONLY (enables deferred SH fetch!)
+    // =========================================================================
+    vec3 pos;
+    vec3 scl_log;
+    vec4 rot;
+    float opa_logit;
+    vec3 f_dc_cached = vec3(0.0);
+
+#if LAYOUT_ID == 0
+    uvec2 po = pos_opa[id];
+    vec2 pxy = unpackHalf2x16(po.x);
+    vec2 pzo = unpackHalf2x16(po.y);
+    pos = vec3(pxy, pzo.x);
+    opa_logit = pzo.y;
+    uvec4 sr = scl_rot[id];
+    vec2 s01 = unpackHalf2x16(sr.x);
+    vec2 s2w = unpackHalf2x16(sr.y);
+    vec2 qxy = unpackHalf2x16(sr.z);
+    vec2 qz0 = unpackHalf2x16(sr.w);
+    scl_log = vec3(s01, s2w.x);
+    rot = vec4(s2w.y, qxy, qz0.x);
+    rot *= inversesqrt(max(dot(rot, rot), 1e-12));
+#elif LAYOUT_ID == 1
+    uvec4 m = hyb_main[id];
+    vec2 pxy = unpackHalf2x16(m.x);
+    float pz = unpackHalf2x16(m.y).x;
+    vec4 by = unpackUnorm4x8(m.y);
+    vec4 bz = unpackUnorm4x8(m.z);
+    vec4 bw = unpackUnorm4x8(m.w);
+    pos = vec3(pxy, pz);
+    rot = decode_quat_from_xyz(dq3(vec3(by.z, by.w, bz.x), u.q_lo.xyz, u.q_hi.xyz));
+    scl_log = dq3(bz.yzw, u.sc_lo.xyz, u.sc_hi.xyz);
+    f_dc_cached = dq3(bw.xyz, u.dc_lo.xyz, u.dc_hi.xyz);
+    opa_logit = dq1(bw.w, u.dc_lo.w, u.dc_hi.w);
+#elif LAYOUT_ID == 2
+    uvec2 pq = main_pq[id];
+    vec2 pxy = unpackHalf2x16(pq.x);
+    float pz = unpackHalf2x16(pq.y).x;
+    vec4 by = unpackUnorm4x8(pq.y);
+    vec4 bz = unpackUnorm4x8(qz_s012[id]);
+    pos = vec3(pxy, pz);
+    rot = decode_quat_from_xyz(dq3(vec3(by.z, by.w, bz.x), u.q_lo.xyz, u.q_hi.xyz));
+    scl_log = dq3(bz.yzw, u.sc_lo.xyz, u.sc_hi.xyz);
+    vec4 t_ba = texelFetch(u_core_tex, ivec3(xy, 1), 0);
+    opa_logit = dq1(t_ba.a, u.dc_lo.w, u.dc_hi.w);
+    f_dc_cached.z = dq1(t_ba.r, u.dc_lo.z, u.dc_hi.z);
+#elif LAYOUT_ID == 3
+    // Astra-approved 14.33 B layout: 8B uvec2 (pos+qxy) + 1B qz4 + 3-layer Core ASTC (dc.rgb, s0s1, s2opa)
+    uvec2 pq = main_pq[id];
+    vec2 pxy = unpackHalf2x16(pq.x);
+    float pz = unpackHalf2x16(pq.y).x;
+    vec4 by = unpackUnorm4x8(pq.y);
+    uint qzw = qz4[id >> 2u];
+    float qz_n = float((qzw >> ((id & 3u) * 8u)) & 0xFFu) * (1.0 / 255.0);
+    pos = vec3(pxy, pz);
+    rot = decode_quat_from_xyz(dq3(vec3(by.z, by.w, qz_n), u.q_lo.xyz, u.q_hi.xyz));
+    vec4 t_s01 = texelFetch(u_core_tex, ivec3(xy, 1), 0);
+    vec4 t_s2o = texelFetch(u_core_tex, ivec3(xy, 2), 0);
+    scl_log = dq3(vec3(t_s01.r, t_s01.a, t_s2o.r), u.sc_lo.xyz, u.sc_hi.xyz);
+    opa_logit = dq1(t_s2o.a, u.dc_lo.w, u.dc_hi.w);
+#elif LAYOUT_ID == 4
+    uint h0 = id * 3u;
+    uint w0 = pos_u32[h0 >> 1u];
+    uint w1 = pos_u32[(h0 >> 1u) + 1u];
+    if ((h0 & 1u) == 0u) {
+        vec2 pxy = unpackHalf2x16(w0);
+        pos = vec3(pxy, unpackHalf2x16(w1).x);
+    } else {
+        vec2 pyz = unpackHalf2x16(w1);
+        pos = vec3(unpackHalf2x16(w0).y, pyz);
+    }
+    vec4 t_ba = texelFetch(u_core_tex, ivec3(xy, 1), 0);
+    vec4 t_g0 = texelFetch(u_core_tex, ivec3(xy, 2), 0);
+    vec4 t_g1 = texelFetch(u_core_tex, ivec3(xy, 3), 0);
+    vec4 t_g2 = texelFetch(u_core_tex, ivec3(xy, 4), 0);
+    opa_logit = dq1(t_ba.a, u.dc_lo.w, u.dc_hi.w);
+    f_dc_cached.z = dq1(t_ba.r, u.dc_lo.z, u.dc_hi.z);
+    scl_log = dq3(vec3(t_g0.r, t_g1.r, t_g2.r), u.sc_lo.xyz, u.sc_hi.xyz);
+    rot = decode_quat_from_xyz(dq3(vec3(t_g0.a, t_g1.a, t_g2.a), u.q_lo.xyz, u.q_hi.xyz));
+#endif
+
+    float opa = 1.0 / (1.0 + exp(-clamp(opa_logit, -20.0, 20.0)));
+
+    // =========================================================================
+    // Stage 2: 3D Covariance -> EWA 2D Projection & Conservative Frustum Cull
+    // =========================================================================
+    vec3 p_cam = vec3(
+        dot(u.R_row0.xyz, pos) + u.R_row0.w,
+        dot(u.R_row1.xyz, pos) + u.R_row1.w,
+        dot(u.R_row2.xyz, pos) + u.R_row2.w
+    );
+    float zv = p_cam.z;
+    bool vis = false;
+    float uu = 0.0, vv = 0.0, rad = 0.0;
+    vec3 conic = vec3(0.0);
+
+    if (zv > 0.2 && opa > (1.0 / 255.0)) {
+        float fx = u.cam_intr.x, fy = u.cam_intr.y, cx = u.cam_intr.z, cy = u.cam_intr.w;
+        float Wf = float(u.img_wh.x), Hf = float(u.img_wh.y);
+        mat3 Rq = quat_to_mat3(rot);
+        vec3 se = clamp(exp(scl_log), vec3(1e-6), vec3(100.0));
+        mat3 RS = mat3(Rq[0] * se.x, Rq[1] * se.y, Rq[2] * se.z);
+        mat3 Sig3 = RS * transpose(RS);
+
+        float inv_z = 1.0 / zv;
+        float limx = 1.3 * (Wf * 0.5 / fx);
+        float limy = 1.3 * (Hf * 0.5 / fy);
+        float tx_c = clamp(p_cam.x * inv_z, -limx, limx) * zv;
+        float ty_c = clamp(p_cam.y * inv_z, -limy, limy) * zv;
+        float inv_z2 = inv_z * inv_z;
+
+        // JR rows: r0 = J0 * R_w2c, r1 = J1 * R_w2c
+        vec3 jr0 = (fx * inv_z) * u.R_row0.xyz + (-fx * tx_c * inv_z2) * u.R_row2.xyz;
+        vec3 jr1 = (fy * inv_z) * u.R_row1.xyz + (-fy * ty_c * inv_z2) * u.R_row2.xyz;
+
+        vec3 s_jr0 = Sig3 * jr0;
+        vec3 s_jr1 = Sig3 * jr1;
+        float a = dot(jr0, s_jr0) + 0.30;
+        float b = dot(jr0, s_jr1);
+        float c = dot(jr1, s_jr1) + 0.30;
+        float det = a * c - b * b;
+
+        uu = fx * (p_cam.x * inv_z) + cx;
+        vv = fy * (p_cam.y * inv_z) + cy;
+        if (det > 1e-6) {
+            float mid = 0.5 * (a + c);
+            float lmax = mid + sqrt(max(0.0, mid * mid - det));
+            rad = clamp(3.0 * sqrt(lmax), 1.0, max(Wf, Hf) * 0.5);
+            if ((uu + rad >= 0.0) && (uu - rad < Wf) && (vv + rad >= 0.0) && (vv - rad < Hf)) {
+                vis = true;
+                float inv_d = 1.0 / det;
+                conic = vec3(c * inv_d, -b * inv_d, a * inv_d);
+            }
+        }
+    }
+
+    // =========================================================================
+    // Stage 3: Deferred f_dc + 15-Layer SH Fetch (skipped when culled!)
+    // =========================================================================
+    bool deferred_sh = (flags & 2u) != 0u;
+    bool eval_sh = (flags & 8u) != 0u;
+    vec3 rgb = vec3(0.0);
+
+    if (is_golden || vis || !deferred_sh) {
+        vec3 f_dc = f_dc_cached;
+#if LAYOUT_ID == 0
+        uint base_u32 = id * 24u;
+        vec2 dc01 = unpackHalf2x16(dc_sh[base_u32]);
+        float dc2 = unpackHalf2x16(dc_sh[base_u32 + 1u]).x;
+        f_dc = vec3(dc01, dc2);
+#elif LAYOUT_ID == 2 || LAYOUT_ID == 4
+        vec4 t_rg = texelFetch(u_core_tex, ivec3(xy, 0), 0);
+        f_dc.x = dq1(t_rg.r, u.dc_lo.x, u.dc_hi.x);
+        f_dc.y = dq1(t_rg.a, u.dc_lo.y, u.dc_hi.y);
+#elif LAYOUT_ID == 3
+        vec3 t_dc = texelFetch(u_core_tex, ivec3(xy, 0), 0).rgb;
+        f_dc = dq3(t_dc, u.dc_lo.xyz, u.dc_hi.xyz);
+#endif
+        if (eval_sh) {
+            rgb = eval_sh_deg3(id, xy, pos, f_dc);
+        } else {
+            rgb = max(C0 * f_dc + vec3(0.5), vec3(0.0));
+        }
+    }
+
+    if (is_golden) {
+        gold_out[tid].idx_vis_pad = uvec4(id, vis ? 1u : 0u, 0u, 0u);
+        gold_out[tid].pos_opa     = vec4(pos, opa);
+        gold_out[tid].scale_pad   = vec4(scl_log, 0.0);
+        gold_out[tid].rot         = rot;
+        gold_out[tid].rgb_pad     = vec4(rgb, 0.0);
+        gold_out[tid].m2d_conic   = vec4(uu, vv, conic.x, conic.y);
+        gold_out[tid].conic_z_pad = vec4(conic.z, 0.0, 0.0, 0.0);
+    } else {
+        out_splats[tid].mean2d_depth_rad = vec4(uu, vv, zv, rad);
+        out_splats[tid].conic_opa        = vec4(conic, opa);
+        out_splats[tid].rgb_vis          = vec4(rgb, vis ? 1.0 : 0.0);
+    }
+}

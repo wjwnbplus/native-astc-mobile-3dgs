@@ -1,0 +1,996 @@
+{
+  "scenes": [
+    {
+      "name": "truck",
+      "cn": "室外卡车 Truck",
+      "R0": {
+        "name": "truck-R0",
+        "n_splats": 1619440,
+        "psnr_gt": 25.590683392850078,
+        "ssim_gt": 0.8949417620897293,
+        "lpips_vgg": 0.13877889490686357,
+        "overdraw_avg": 111.59134721755981,
+        "tile_pairs_M": 6.06540453125,
+        "payload_mb": 382.189392,
+        "bytes_per_splat": 236.0,
+        "payload_ratio": 1.0
+      },
+      "G1": {
+        "P1_HybridU8": {
+          "name": "truck_G1_U8_U8",
+          "n_splats": 802816,
+          "psnr_gt": 25.329308343311624,
+          "ssim_gt": 0.8800663147121668,
+          "lpips_vgg": 0.1636837421974633,
+          "overdraw_avg": 107.07826161384583,
+          "tile_pairs_M": 4.639445500000001,
+          "S": 896,
+          "color_mode": "u8",
+          "geom_mode": "u8",
+          "payload_mb": 14.725168,
+          "bytes_per_splat": 18.341896524234695,
+          "payload_ratio": 25.954840854786852,
+          "elapsed_s": 235.8880688999925
+        },
+        "P2_Col4_GeomU8": {
+          "name": "truck_G1_ASTC4_U8",
+          "n_splats": 802816,
+          "psnr_gt": 25.238396507365145,
+          "ssim_gt": 0.8771336618810892,
+          "lpips_vgg": 0.16838473215466365,
+          "overdraw_avg": 107.64105439186096,
+          "tile_pairs_M": 4.642140875,
+          "S": 896,
+          "color_mode": "astc4",
+          "geom_mode": "u8",
+          "payload_mb": 13.119536,
+          "bytes_per_splat": 16.341896524234695,
+          "payload_ratio": 29.13131927836472,
+          "elapsed_s": 253.78111199999694
+        },
+        "P3_Scl4_QU8": {
+          "name": "truck_P3_Scl4_QU8",
+          "n_splats": 802816,
+          "psnr_gt": 25.071871881432145,
+          "ssim_gt": 0.8727581147104502,
+          "lpips_vgg": 0.17548277977039106,
+          "overdraw_avg": 108.40332245826721,
+          "tile_pairs_M": 4.680856374999999,
+          "S": 896,
+          "cfg_mode": "scl4_qu8",
+          "payload_mb": 11.513904,
+          "bytes_per_splat": 14.341896524234693,
+          "payload_ratio": 33.1937275141429,
+          "elapsed_s": 264.7724009999947,
+          "tourney_final": {
+            "skipped": true
+          }
+        },
+        "P4_FullASTC4": {
+          "name": "truck_G1_ASTC4_ASTC4",
+          "n_splats": 802816,
+          "psnr_gt": 24.828233647102447,
+          "ssim_gt": 0.8629313446581364,
+          "lpips_vgg": 0.187373621360166,
+          "overdraw_avg": 107.90354585647583,
+          "tile_pairs_M": 4.629388625,
+          "S": 896,
+          "color_mode": "astc4",
+          "geom_mode": "astc4",
+          "payload_mb": 10.711088,
+          "bytes_per_splat": 13.341896524234693,
+          "payload_ratio": 35.6816592301361,
+          "elapsed_s": 263.3475751000078
+        }
+      },
+      "G2": {
+        "P1_HybridU8": {
+          "name": "truck_G1_U8_U8",
+          "n_splats": 802816,
+          "psnr_gt": 25.329308343311624,
+          "ssim_gt": 0.8800663147121668,
+          "lpips_vgg": 0.1636837421974633,
+          "overdraw_avg": 107.07826161384583,
+          "tile_pairs_M": 4.639445500000001,
+          "S": 896,
+          "color_mode": "u8",
+          "geom_mode": "u8",
+          "payload_mb": 14.725168,
+          "bytes_per_splat": 18.341896524234695,
+          "payload_ratio": 25.954840854786852,
+          "elapsed_s": 235.8880688999925
+        },
+        "P2_Col4_GeomU8": {
+          "name": "truck_G2_ASTC4_U8_EqB",
+          "n_splats": 921600,
+          "psnr_gt": 25.36148334493955,
+          "ssim_gt": 0.8812475018203259,
+          "lpips_vgg": 0.16279122850392014,
+          "overdraw_avg": 109.17702555656433,
+          "tile_pairs_M": 4.8973941875,
+          "S": 960,
+          "color_mode": "astc4",
+          "geom_mode": "u8",
+          "payload_mb": 15.04768,
+          "bytes_per_splat": 16.32777777777778,
+          "payload_ratio": 25.398559246342295,
+          "elapsed_s": 263.08044900000095
+        },
+        "P3_Scl4_QU8": {
+          "name": "truck_P3_Scl4_QU8_EqB",
+          "n_splats": 1048576,
+          "psnr_gt": 25.33175375384593,
+          "ssim_gt": 0.8804769832640886,
+          "lpips_vgg": 0.16486264319973998,
+          "overdraw_avg": 111.46078968048096,
+          "tile_pairs_M": 5.19238290625,
+          "S": 1024,
+          "cfg_mode": "scl4_qu8",
+          "payload_mb": 15.046416,
+          "bytes_per_splat": 14.349380493164062,
+          "payload_ratio": 25.400692895902917,
+          "elapsed_s": 293.9370848000108,
+          "tourney_final": {
+            "skipped": true
+          }
+        },
+        "P4_FullASTC4": {
+          "name": "truck_G2_ASTC4_ASTC4_EqB",
+          "n_splats": 1115136,
+          "psnr_gt": 25.218226226263702,
+          "ssim_gt": 0.8735023513436317,
+          "lpips_vgg": 0.17253396153682843,
+          "overdraw_avg": 111.31438970565796,
+          "tile_pairs_M": 5.251265249999999,
+          "S": 1056,
+          "color_mode": "astc4",
+          "geom_mode": "astc4",
+          "payload_mb": 14.869056,
+          "bytes_per_splat": 13.333849862258953,
+          "payload_ratio": 25.703675606575157,
+          "elapsed_s": 304.6648148000095
+        }
+      }
+    },
+    {
+      "name": "train",
+      "cn": "室外火车 Train",
+      "G1": {
+        "P1_HybridU8": {
+          "name": "train_P1_HybridU8",
+          "n_splats": 1218816,
+          "psnr_gt": 21.707829017637085,
+          "ssim_gt": 0.8144535108616477,
+          "lpips_vgg": 0.2314974748235392,
+          "overdraw_avg": 132.3748540376362,
+          "tile_pairs_M": 7.147785763157895,
+          "S": 1104,
+          "color_mode": "u8",
+          "geom_mode": "u8",
+          "payload_mb": 22.348816,
+          "bytes_per_splat": 18.336497059441292,
+          "payload_ratio": 25.63662397148914,
+          "elapsed_s": 341.68267720000586
+        },
+        "P2_Col4_GeomU8": {
+          "name": "train_P2_Col4_GeomU8",
+          "n_splats": 1218816,
+          "psnr_gt": 21.635931452886275,
+          "ssim_gt": 0.8112381649644751,
+          "lpips_vgg": 0.23648858589953498,
+          "overdraw_avg": 132.69372719212583,
+          "tile_pairs_M": 7.149460394736842,
+          "S": 1104,
+          "color_mode": "astc4",
+          "geom_mode": "u8",
+          "payload_mb": 19.911184,
+          "bytes_per_splat": 16.336497059441292,
+          "payload_ratio": 28.77519448366305,
+          "elapsed_s": 368.7880980000191
+        },
+        "P3_Scl4_QU8": {
+          "name": "train_P3_Scl4_QU8",
+          "n_splats": 1218816,
+          "psnr_gt": 21.492118995768134,
+          "ssim_gt": 0.8077738912482011,
+          "lpips_vgg": 0.242463371128236,
+          "overdraw_avg": 133.4403588144403,
+          "tile_pairs_M": 7.213794868421053,
+          "S": 1104,
+          "cfg_mode": "scl4_qu8",
+          "payload_mb": 17.473552,
+          "bytes_per_splat": 14.336497059441294,
+          "payload_ratio": 32.78945185272004,
+          "elapsed_s": 373.05440789999557,
+          "tourney_final": {
+            "skipped": true
+          }
+        },
+        "P4_FullASTC4": {
+          "name": "train_P4_FullASTC4",
+          "n_splats": 1218816,
+          "psnr_gt": 21.270356285185454,
+          "ssim_gt": 0.7970947874219794,
+          "lpips_vgg": 0.254132085430779,
+          "overdraw_avg": 133.59247287951018,
+          "tile_pairs_M": 7.165813763157895,
+          "S": 1104,
+          "color_mode": "astc4",
+          "geom_mode": "astc4",
+          "payload_mb": 16.254736,
+          "bytes_per_splat": 13.336497059441294,
+          "payload_ratio": 35.24807736034593,
+          "elapsed_s": 371.57822470000247
+        }
+      },
+      "G2": {
+        "P1_HybridU8": {
+          "name": "train_P1_HybridU8",
+          "n_splats": 1218816,
+          "psnr_gt": 21.707829017637085,
+          "ssim_gt": 0.8144535108616477,
+          "lpips_vgg": 0.2314974748235392,
+          "overdraw_avg": 132.3748540376362,
+          "tile_pairs_M": 7.147785763157895,
+          "S": 1104,
+          "color_mode": "u8",
+          "geom_mode": "u8",
+          "payload_mb": 22.348816,
+          "bytes_per_splat": 18.336497059441292,
+          "payload_ratio": 25.63662397148914,
+          "elapsed_s": 341.68267720000586
+        },
+        "P2_Col4_GeomU8": {
+          "name": "train_P2_Col4_GeomU8_EqB",
+          "n_splats": 1364224,
+          "psnr_gt": 21.686562702648466,
+          "ssim_gt": 0.8157644052254526,
+          "lpips_vgg": 0.2299939683932615,
+          "overdraw_avg": 134.05048249897203,
+          "tile_pairs_M": 7.508172236842107,
+          "S": 1168,
+          "color_mode": "astc4",
+          "geom_mode": "u8",
+          "payload_mb": 22.293072,
+          "bytes_per_splat": 16.341210827547382,
+          "payload_ratio": 25.700728549210265,
+          "elapsed_s": 390.4503335999907
+        },
+        "P3_Scl4_QU8": {
+          "name": "train_P3_Scl4_QU8_EqB",
+          "n_splats": 1557504,
+          "psnr_gt": 21.656923446787545,
+          "ssim_gt": 0.8161777132435849,
+          "lpips_vgg": 0.23121549443979011,
+          "overdraw_avg": 136.79442797209086,
+          "tile_pairs_M": 8.008319605263159,
+          "S": 1248,
+          "cfg_mode": "scl4_qu8",
+          "payload_mb": 22.319568,
+          "bytes_per_splat": 14.330343934911243,
+          "payload_ratio": 25.670218706741995,
+          "elapsed_s": 443.3989101999905,
+          "tourney_final": {
+            "skipped": true
+          }
+        },
+        "P4_FullASTC4": {
+          "name": "train_P4_FullASTC4_EqB",
+          "n_splats": 1679616,
+          "psnr_gt": 21.404825320475112,
+          "ssim_gt": 0.8088508373812625,
+          "lpips_vgg": 0.24014772263992773,
+          "overdraw_avg": 138.20320791947213,
+          "tile_pairs_M": 8.242274631578947,
+          "S": 1296,
+          "color_mode": "astc4",
+          "geom_mode": "astc4",
+          "payload_mb": 22.393856,
+          "bytes_per_splat": 13.33272367017223,
+          "payload_ratio": 25.58506190269331,
+          "elapsed_s": 465.1199839999899
+        }
+      },
+      "R0": {
+        "name": "train-R0",
+        "n_splats": 2427740,
+        "psnr_gt": 21.088586532225037,
+        "ssim_gt": 0.8282376543471688,
+        "lpips_vgg": 0.2005887190860353,
+        "overdraw_avg": 139.66032831292404,
+        "tile_pairs_M": 9.61138613157895,
+        "payload_mb": 572.948192,
+        "bytes_per_splat": 236.0,
+        "payload_ratio": 1.0
+      }
+    },
+    {
+      "name": "playroom",
+      "cn": "室内游乐室 Playroom",
+      "G1": {
+        "P1_HybridU8": {
+          "name": "playroom_P1_HybridU8",
+          "n_splats": 719104,
+          "psnr_gt": 30.555339443099022,
+          "ssim_gt": 0.9116281846473957,
+          "lpips_vgg": 0.31175482426448886,
+          "overdraw_avg": 180.12649536132812,
+          "tile_pairs_M": 6.248495827586207,
+          "S": 848,
+          "color_mode": "u8",
+          "geom_mode": "u8",
+          "payload_mb": 13.187584,
+          "bytes_per_splat": 18.338910644357423,
+          "payload_ratio": 25.87482286368754,
+          "elapsed_s": 272.17701890002354
+        },
+        "P2_Col4_GeomU8": {
+          "name": "playroom_P2_Col4_GeomU8",
+          "n_splats": 719104,
+          "psnr_gt": 30.502157092871638,
+          "ssim_gt": 0.9108151937353199,
+          "lpips_vgg": 0.31317726372548477,
+          "overdraw_avg": 180.43610881936962,
+          "tile_pairs_M": 6.251268068965517,
+          "S": 848,
+          "color_mode": "astc4",
+          "geom_mode": "u8",
+          "payload_mb": 11.749376,
+          "bytes_per_splat": 16.338910644357423,
+          "payload_ratio": 29.042087001045843,
+          "elapsed_s": 283.151734700019
+        },
+        "P3_Scl4_QU8": {
+          "name": "playroom_P3_Scl4_QU8",
+          "n_splats": 719104,
+          "psnr_gt": 30.41165123395249,
+          "ssim_gt": 0.9094366575109547,
+          "lpips_vgg": 0.3162551663799918,
+          "overdraw_avg": 181.80214822703394,
+          "tile_pairs_M": 6.236543482758622,
+          "S": 848,
+          "cfg_mode": "scl4_qu8",
+          "payload_mb": 10.311168,
+          "bytes_per_splat": 14.338910644357423,
+          "payload_ratio": 33.092895004717214,
+          "elapsed_s": 292.08912799999234,
+          "tourney_final": {
+            "skipped": true
+          }
+        },
+        "P4_FullASTC4": {
+          "name": "playroom_P4_FullASTC4",
+          "n_splats": 719104,
+          "psnr_gt": 30.19917955969602,
+          "ssim_gt": 0.9045153280784344,
+          "lpips_vgg": 0.3308556184156573,
+          "overdraw_avg": 181.1381693872912,
+          "tile_pairs_M": 6.196165275862068,
+          "S": 848,
+          "color_mode": "astc4",
+          "geom_mode": "astc4",
+          "payload_mb": 9.592064,
+          "bytes_per_splat": 13.338910644357423,
+          "payload_ratio": 35.57382436147215,
+          "elapsed_s": 294.7688163999992
+        }
+      },
+      "G2": {
+        "P1_HybridU8": {
+          "name": "playroom_P1_HybridU8",
+          "n_splats": 719104,
+          "psnr_gt": 30.555339443099022,
+          "ssim_gt": 0.9116281846473957,
+          "lpips_vgg": 0.31175482426448886,
+          "overdraw_avg": 180.12649536132812,
+          "tile_pairs_M": 6.248495827586207,
+          "S": 848,
+          "color_mode": "u8",
+          "geom_mode": "u8",
+          "payload_mb": 13.187584,
+          "bytes_per_splat": 18.338910644357423,
+          "payload_ratio": 25.87482286368754,
+          "elapsed_s": 272.17701890002354
+        },
+        "P2_Col4_GeomU8": {
+          "name": "playroom_P2_Col4_GeomU8_EqB",
+          "n_splats": 802816,
+          "psnr_gt": 30.630624504385082,
+          "ssim_gt": 0.9125864690747755,
+          "lpips_vgg": 0.30775346221594974,
+          "overdraw_avg": 182.44193451980064,
+          "tile_pairs_M": 6.459195275862069,
+          "S": 896,
+          "color_mode": "astc4",
+          "geom_mode": "u8",
+          "payload_mb": 13.119536,
+          "bytes_per_splat": 16.341896524234695,
+          "payload_ratio": 26.00902958763176,
+          "elapsed_s": 295.02609450000455
+        },
+        "P3_Scl4_QU8": {
+          "name": "playroom_P3_Scl4_QU8_EqB",
+          "n_splats": 921600,
+          "psnr_gt": 30.627768447751684,
+          "ssim_gt": 0.9130847515731022,
+          "lpips_vgg": 0.3056808083382403,
+          "overdraw_avg": 186.4217424063847,
+          "tile_pairs_M": 6.716920896551724,
+          "S": 960,
+          "cfg_mode": "scl4_qu8",
+          "payload_mb": 13.20448,
+          "bytes_per_splat": 14.327777777777778,
+          "payload_ratio": 25.84171432725863,
+          "elapsed_s": 324.3964340000239,
+          "tourney_final": {
+            "skipped": true
+          }
+        },
+        "P4_FullASTC4": {
+          "name": "playroom_P4_FullASTC4_EqB",
+          "n_splats": 984064,
+          "psnr_gt": 30.513555122662215,
+          "ssim_gt": 0.9095441760687992,
+          "lpips_vgg": 0.3160344790185577,
+          "overdraw_avg": 186.11499181287041,
+          "tile_pairs_M": 6.8015356206896564,
+          "S": 992,
+          "color_mode": "astc4",
+          "geom_mode": "astc4",
+          "payload_mb": 13.13432,
+          "bytes_per_splat": 13.34701808012487,
+          "payload_ratio": 25.979753805297875,
+          "elapsed_s": 330.70080309998593
+        }
+      },
+      "R0": {
+        "name": "playroom-R0",
+        "n_splats": 1445868,
+        "psnr_gt": 30.397344854438735,
+        "ssim_gt": 0.9164959480022562,
+        "lpips_vgg": 0.2920425510162423,
+        "overdraw_avg": 183.45587842217807,
+        "tile_pairs_M": 7.517728724137931,
+        "payload_mb": 341.2264,
+        "bytes_per_splat": 236.0,
+        "payload_ratio": 1.0
+      }
+    },
+    {
+      "name": "drjohnson",
+      "cn": "室内客厅 DrJohnson",
+      "R0": {
+        "name": "drjohnson-R0",
+        "n_splats": 2922580,
+        "psnr_gt": 29.762801954184493,
+        "ssim_gt": 0.9142156550378511,
+        "lpips_vgg": 0.29204171836714854,
+        "overdraw_avg": 177.70216415867662,
+        "tile_pairs_M": 9.527576606060606,
+        "payload_mb": 689.730432,
+        "bytes_per_splat": 236.0,
+        "payload_ratio": 1.0
+      },
+      "G1": {
+        "P1_HybridU8": {
+          "name": "drjohnson_G1_U8_U8",
+          "n_splats": 1440000,
+          "psnr_gt": 29.03239246143447,
+          "ssim_gt": 0.9012736569751393,
+          "lpips_vgg": 0.32609000844372943,
+          "overdraw_avg": 175.52432389692828,
+          "tile_pairs_M": 8.121979454545455,
+          "S": 1200,
+          "color_mode": "u8",
+          "geom_mode": "u8",
+          "payload_mb": 26.392,
+          "bytes_per_splat": 18.32777777777778,
+          "payload_ratio": 26.13407214307366,
+          "elapsed_s": 350.3637194000039
+        },
+        "P2_Col4_GeomU8": {
+          "name": "drjohnson_G1_ASTC4_U8",
+          "n_splats": 1440000,
+          "psnr_gt": 28.96705555742598,
+          "ssim_gt": 0.9004489147301876,
+          "lpips_vgg": 0.3280336730690165,
+          "overdraw_avg": 176.43754161487925,
+          "tile_pairs_M": 8.126212575757576,
+          "S": 1200,
+          "color_mode": "astc4",
+          "geom_mode": "u8",
+          "payload_mb": 23.512,
+          "bytes_per_splat": 16.32777777777778,
+          "payload_ratio": 29.335251446070092,
+          "elapsed_s": 375.38788720000593
+        },
+        "P3_Scl4_QU8": {
+          "name": "drjohnson_P3_Scl4_QU8",
+          "n_splats": 1440000,
+          "psnr_gt": 28.848362894881312,
+          "ssim_gt": 0.8989173769950867,
+          "lpips_vgg": 0.3313621838831089,
+          "overdraw_avg": 177.7013535933061,
+          "tile_pairs_M": 8.133236393939395,
+          "S": 1200,
+          "cfg_mode": "scl4_qu8",
+          "payload_mb": 20.632,
+          "bytes_per_splat": 14.327777777777778,
+          "payload_ratio": 33.43012950756107,
+          "elapsed_s": 385.5849417000136,
+          "tourney_final": {
+            "skipped": true
+          }
+        },
+        "P4_FullASTC4": {
+          "name": "drjohnson_G1_ASTC4_ASTC4",
+          "n_splats": 1440000,
+          "psnr_gt": 28.691291152004542,
+          "ssim_gt": 0.8947350382804871,
+          "lpips_vgg": 0.3447356912109888,
+          "overdraw_avg": 176.39345735492128,
+          "tile_pairs_M": 8.086132606060605,
+          "S": 1200,
+          "color_mode": "astc4",
+          "geom_mode": "astc4",
+          "payload_mb": 19.192,
+          "bytes_per_splat": 13.327777777777778,
+          "payload_ratio": 35.93843434764485,
+          "elapsed_s": 390.4817645999865
+        }
+      },
+      "G2": {
+        "P1_HybridU8": {
+          "name": "drjohnson_G1_U8_U8",
+          "n_splats": 1440000,
+          "psnr_gt": 29.03239246143447,
+          "ssim_gt": 0.9012736569751393,
+          "lpips_vgg": 0.32609000844372943,
+          "overdraw_avg": 175.52432389692828,
+          "tile_pairs_M": 8.121979454545455,
+          "S": 1200,
+          "color_mode": "u8",
+          "geom_mode": "u8",
+          "payload_mb": 26.392,
+          "bytes_per_splat": 18.32777777777778,
+          "payload_ratio": 26.13407214307366,
+          "elapsed_s": 350.3637194000039
+        },
+        "P2_Col4_GeomU8": {
+          "name": "drjohnson_G2_ASTC4_U8_EqB",
+          "n_splats": 1638400,
+          "psnr_gt": 29.102741541618137,
+          "ssim_gt": 0.9033983963908572,
+          "lpips_vgg": 0.3214133163688309,
+          "overdraw_avg": 177.95542607162938,
+          "tile_pairs_M": 8.388225636363636,
+          "S": 1280,
+          "color_mode": "astc4",
+          "geom_mode": "u8",
+          "payload_mb": 26.759408,
+          "bytes_per_splat": 16.332646484375,
+          "payload_ratio": 25.775250035426794,
+          "elapsed_s": 408.3502987999964
+        },
+        "P3_Scl4_QU8": {
+          "name": "drjohnson_P3_Scl4_QU8_EqB",
+          "n_splats": 1849600,
+          "psnr_gt": 29.095439584028224,
+          "ssim_gt": 0.9046369086612355,
+          "lpips_vgg": 0.319394808431918,
+          "overdraw_avg": 180.35553186590022,
+          "tile_pairs_M": 8.724137454545456,
+          "S": 1360,
+          "cfg_mode": "scl4_qu8",
+          "payload_mb": 26.517632,
+          "bytes_per_splat": 14.336955017301038,
+          "payload_ratio": 26.010257326144355,
+          "elapsed_s": 441.8047190999787,
+          "tourney_final": {
+            "skipped": true
+          }
+        },
+        "P4_FullASTC4": {
+          "name": "drjohnson_G2_ASTC4_ASTC4_EqB",
+          "n_splats": 1982464,
+          "psnr_gt": 29.0048992775991,
+          "ssim_gt": 0.9020371021646442,
+          "lpips_vgg": 0.32898701885432907,
+          "overdraw_avg": 179.16311113762134,
+          "tile_pairs_M": 8.734398151515151,
+          "S": 1408,
+          "color_mode": "astc4",
+          "geom_mode": "astc4",
+          "payload_mb": 26.44392,
+          "bytes_per_splat": 13.338915612086776,
+          "payload_ratio": 26.0827604984435,
+          "elapsed_s": 465.12190520000877
+        }
+      }
+    }
+  ],
+  "macro_4scene": {
+    "R0": {
+      "payload_mb": 496.523604,
+      "psnr_gt": 26.709854183424586,
+      "ssim_gt": 0.8884727548692514,
+      "lpips_vgg": 0.23086297084407242
+    },
+    "G1": {
+      "P1_HybridU8": {
+        "payload_mb": 19.163391999999998,
+        "bps": 18.3362705014528,
+        "psnr": 26.656217316370547,
+        "ssim": 0.8768554167990874,
+        "lpips": 0.2582565124323052
+      },
+      "P2_Col4_GeomU8": {
+        "payload_mb": 17.073024,
+        "bps": 16.3362705014528,
+        "psnr": 26.58588515263726,
+        "ssim": 0.8749089838277679,
+        "lpips": 0.261521063712175
+      },
+      "P3_Scl4_QU8": {
+        "payload_mb": 14.982656000000002,
+        "bps": 14.336270501452796,
+        "psnr": 26.456001251508525,
+        "ssim": 0.8722215101161732,
+        "lpips": 0.2663908752904319
+      },
+      "P4_FullASTC4": {
+        "payload_mb": 13.937472000000001,
+        "bps": 13.336270501452796,
+        "psnr": 26.247265160997117,
+        "ssim": 0.8648191246097593,
+        "lpips": 0.27927425410439777
+      }
+    },
+    "G2": {
+      "P1_HybridU8": {
+        "payload_mb": 19.163391999999998,
+        "bps": 18.3362705014528,
+        "psnr": 26.656217316370547,
+        "ssim": 0.8768554167990874,
+        "lpips": 0.2582565124323052
+      },
+      "P2_Col4_GeomU8": {
+        "payload_mb": 19.304924,
+        "bps": 16.335882903483714,
+        "psnr": 26.695353023397807,
+        "ssim": 0.8782491931278528,
+        "lpips": 0.25548799387049054
+      },
+      "P3_Scl4_QU8": {
+        "payload_mb": 19.272024000000002,
+        "bps": 14.336114305788529,
+        "psnr": 26.67797130810335,
+        "ssim": 0.8785940891855027,
+        "lpips": 0.2552884386024221
+      },
+      "P4_FullASTC4": {
+        "payload_mb": 19.210288,
+        "bps": 13.338126806160709,
+        "psnr": 26.53537648675003,
+        "ssim": 0.8734836167395844,
+        "lpips": 0.26442579551241074
+      }
+    }
+  },
+  "astc5x5_audit": [
+    {
+      "tag": "Scale_s0s1_4x4_med",
+      "block_dim": "4x4",
+      "n_blocks": 50176,
+      "n_void": 0,
+      "n_invalid": 0,
+      "dual_plane_pct": 97.12810905612245,
+      "full_grid_pct": 98.98955676020408,
+      "decimated_grid_pct": 1.0104432397959218,
+      "mean_grid_coverage": 0.9974738919005102,
+      "mean_weight_bits": 81.12400350765306,
+      "mean_bits_per_weight": 2.5460739229383713,
+      "grid_pct": {
+        "4x4": 98.99,
+        "4x3": 0.53,
+        "3x4": 0.48
+      },
+      "level_pct": {
+        "6级(2.58b)": 78.19,
+        "5级(2.32b)": 18.73,
+        "10级(3.32b)": 1.28,
+        "8级(3.00b)": 1.16,
+        "4级(2.00b)": 0.48,
+        "3级(1.58b)": 0.15,
+        "32级(5.00b)": 0.01,
+        "12级(3.58b)": 0.0,
+        "24级(4.58b)": 0.0
+      },
+      "parts_pct": {
+        "1": 97.14,
+        "2": 1.62,
+        "3": 1.15,
+        "4": 0.08
+      }
+    },
+    {
+      "tag": "Scale_s0s1_5x5_med",
+      "block_dim": "5x5",
+      "n_blocks": 32400,
+      "n_void": 1,
+      "n_invalid": 0,
+      "dual_plane_pct": 41.39016636315936,
+      "full_grid_pct": 54.051050958362914,
+      "decimated_grid_pct": 45.948949041637086,
+      "mean_grid_coverage": 0.9019821599429781,
+      "mean_weight_bits": 65.09673138059817,
+      "mean_bits_per_weight": 2.1353812586861367,
+      "grid_pct": {
+        "5x5": 54.05,
+        "4x5": 21.62,
+        "5x4": 21.22,
+        "5x3": 1.28,
+        "3x5": 1.1,
+        "4x4": 0.65,
+        "5x2": 0.05,
+        "4x3": 0.02,
+        "3x4": 0.01,
+        "2x4": 0.01
+      },
+      "level_pct": {
+        "4级(2.00b)": 56.09,
+        "5级(2.32b)": 21.59,
+        "3级(1.58b)": 10.8,
+        "10级(3.32b)": 5.05,
+        "6级(2.58b)": 4.84,
+        "8级(3.00b)": 0.73,
+        "12级(3.58b)": 0.56,
+        "2级(1.00b)": 0.27,
+        "32级(5.00b)": 0.04,
+        "24级(4.58b)": 0.02,
+        "16级(4.00b)": 0.01
+      },
+      "parts_pct": {
+        "1": 47.64,
+        "2": 39.27,
+        "3": 13.09
+      }
+    },
+    {
+      "tag": "Scale_s0s1_5x5_tho",
+      "block_dim": "5x5",
+      "n_blocks": 32400,
+      "n_void": 1,
+      "n_invalid": 0,
+      "dual_plane_pct": 57.816599277755486,
+      "full_grid_pct": 73.02694527608877,
+      "decimated_grid_pct": 26.973054723911225,
+      "mean_grid_coverage": 0.9377067193430699,
+      "mean_weight_bits": 69.44556930769468,
+      "mean_bits_per_weight": 1.9798986759667245,
+      "grid_pct": {
+        "5x5": 73.03,
+        "4x5": 11.95,
+        "5x4": 11.8,
+        "5x3": 0.76,
+        "4x4": 0.69,
+        "3x5": 0.67,
+        "5x2": 0.55,
+        "2x5": 0.52,
+        "4x3": 0.02,
+        "3x4": 0.01
+      },
+      "level_pct": {
+        "3级(1.58b)": 40.22,
+        "4级(2.00b)": 31.25,
+        "5级(2.32b)": 19.4,
+        "6级(2.58b)": 4.1,
+        "10级(3.32b)": 2.54,
+        "8级(3.00b)": 0.8,
+        "12级(3.58b)": 0.67,
+        "16级(4.00b)": 0.61,
+        "2级(1.00b)": 0.41,
+        "20级(4.32b)": 0.0
+      },
+      "parts_pct": {
+        "1": 60.92,
+        "2": 32.1,
+        "3": 6.49,
+        "4": 0.49
+      }
+    },
+    {
+      "tag": "SclQ_s0q0_4x4_med",
+      "block_dim": "4x4",
+      "n_blocks": 50176,
+      "n_void": 0,
+      "n_invalid": 0,
+      "dual_plane_pct": 93.39126275510205,
+      "full_grid_pct": 99.03340242346938,
+      "decimated_grid_pct": 0.9665975765306145,
+      "mean_grid_coverage": 0.9975835060586735,
+      "mean_weight_bits": 80.63677853954081,
+      "mean_bits_per_weight": 2.583951120286162,
+      "grid_pct": {
+        "4x4": 99.03,
+        "4x3": 0.5,
+        "3x4": 0.47
+      },
+      "level_pct": {
+        "6级(2.58b)": 85.1,
+        "5级(2.32b)": 9.73,
+        "10级(3.32b)": 2.53,
+        "8级(3.00b)": 1.17,
+        "12级(3.58b)": 0.63,
+        "4级(2.00b)": 0.6,
+        "3级(1.58b)": 0.21,
+        "32级(5.00b)": 0.01,
+        "24级(4.58b)": 0.0,
+        "16级(4.00b)": 0.0
+      },
+      "parts_pct": {
+        "1": 93.41,
+        "2": 3.37,
+        "3": 2.98,
+        "4": 0.24
+      }
+    },
+    {
+      "tag": "SclQ_s0q0_5x5_med",
+      "block_dim": "5x5",
+      "n_blocks": 32400,
+      "n_void": 1,
+      "n_invalid": 0,
+      "dual_plane_pct": 21.05311892342356,
+      "full_grid_pct": 74.40044445816228,
+      "decimated_grid_pct": 25.599555541837717,
+      "mean_grid_coverage": 0.9436525818696974,
+      "mean_weight_bits": 62.60727182937745,
+      "mean_bits_per_weight": 2.2718584344183745,
+      "grid_pct": {
+        "5x5": 74.4,
+        "4x5": 11.8,
+        "5x4": 11.27,
+        "5x3": 0.86,
+        "4x4": 0.83,
+        "3x5": 0.61,
+        "5x2": 0.18,
+        "3x4": 0.03,
+        "4x3": 0.01,
+        "4x2": 0.01
+      },
+      "level_pct": {
+        "4级(2.00b)": 41.28,
+        "5级(2.32b)": 31.38,
+        "6级(2.58b)": 14.09,
+        "3级(1.58b)": 4.92,
+        "10级(3.32b)": 4.59,
+        "12级(3.58b)": 2.76,
+        "8级(3.00b)": 0.62,
+        "2级(1.00b)": 0.31,
+        "24级(4.58b)": 0.02,
+        "16级(4.00b)": 0.02,
+        "32级(5.00b)": 0.02
+      },
+      "parts_pct": {
+        "1": 28.49,
+        "2": 46.75,
+        "3": 24.76
+      }
+    },
+    {
+      "tag": "Quat_qxy_5x5_med",
+      "block_dim": "5x5",
+      "n_blocks": 32400,
+      "n_void": 1,
+      "n_invalid": 0,
+      "dual_plane_pct": 25.084107534183154,
+      "full_grid_pct": 70.95589370042285,
+      "decimated_grid_pct": 29.044106299577145,
+      "mean_grid_coverage": 0.9370955893699068,
+      "mean_weight_bits": 61.889533627581095,
+      "mean_bits_per_weight": 2.193373449640093,
+      "grid_pct": {
+        "5x5": 70.96,
+        "4x5": 13.74,
+        "5x4": 12.99,
+        "4x4": 0.9,
+        "5x3": 0.66,
+        "3x5": 0.45,
+        "5x2": 0.26,
+        "3x4": 0.02,
+        "4x3": 0.02
+      },
+      "level_pct": {
+        "4级(2.00b)": 49.53,
+        "5级(2.32b)": 32.29,
+        "6级(2.58b)": 13.48,
+        "3级(1.58b)": 2.15,
+        "8级(3.00b)": 1.54,
+        "2级(1.00b)": 0.44,
+        "10级(3.32b)": 0.32,
+        "12级(3.58b)": 0.24,
+        "32级(5.00b)": 0.01,
+        "16级(4.00b)": 0.0
+      },
+      "parts_pct": {
+        "1": 25.52,
+        "2": 19.95,
+        "3": 54.53
+      }
+    },
+    {
+      "tag": "Quat_qz_5x5_1plane",
+      "block_dim": "5x5",
+      "n_blocks": 32400,
+      "n_void": 1,
+      "n_invalid": 0,
+      "dual_plane_pct": 0.0,
+      "full_grid_pct": 98.79625914380074,
+      "decimated_grid_pct": 1.2037408561992646,
+      "mean_grid_coverage": 0.9949874996141846,
+      "mean_weight_bits": 87.5328559523442,
+      "mean_bits_per_weight": 3.504552999437775,
+      "grid_pct": {
+        "5x5": 98.8,
+        "3x5": 0.49,
+        "5x2": 0.35,
+        "5x4": 0.14,
+        "5x3": 0.12,
+        "4x5": 0.1
+      },
+      "level_pct": {
+        "12级(3.58b)": 72.14,
+        "10级(3.32b)": 23.65,
+        "6级(2.58b)": 1.52,
+        "5级(2.32b)": 0.8,
+        "8级(3.00b)": 0.73,
+        "32级(5.00b)": 0.66,
+        "24级(4.58b)": 0.23,
+        "16级(4.00b)": 0.19,
+        "4级(2.00b)": 0.06,
+        "3级(1.58b)": 0.01
+      },
+      "parts_pct": {
+        "1": 97.41,
+        "2": 2.55,
+        "3": 0.04
+      }
+    },
+    {
+      "tag": "Color_dc_4x4_RGB",
+      "block_dim": "4x4",
+      "n_blocks": 50176,
+      "n_void": 0,
+      "n_invalid": 0,
+      "dual_plane_pct": 81.7562181122449,
+      "full_grid_pct": 96.79129464285714,
+      "decimated_grid_pct": 3.2087053571428603,
+      "mean_grid_coverage": 0.9919782366071429,
+      "mean_weight_bits": 66.21861049107143,
+      "mean_bits_per_weight": 2.2705399563489053,
+      "grid_pct": {
+        "4x4": 96.79,
+        "3x4": 1.7,
+        "4x3": 1.51
+      },
+      "level_pct": {
+        "5级(2.32b)": 64.63,
+        "4级(2.00b)": 22.56,
+        "6级(2.58b)": 5.95,
+        "3级(1.58b)": 3.17,
+        "8级(3.00b)": 3.12,
+        "10级(3.32b)": 0.27,
+        "12级(3.58b)": 0.12,
+        "20级(4.32b)": 0.08,
+        "24级(4.58b)": 0.06,
+        "16级(4.00b)": 0.05
+      },
+      "parts_pct": {
+        "1": 82.11,
+        "2": 15.84,
+        "3": 2.05
+      }
+    }
+  ]
+}

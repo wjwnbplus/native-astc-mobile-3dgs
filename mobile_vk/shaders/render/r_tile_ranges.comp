@@ -1,0 +1,27 @@
+#version 450
+// P0-4 Step 2B Pass 5: Identify [start, end) pair ranges per 16x16 tile from sorted keys
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(std430, set = 0, binding = 0) readonly  buffer IndBuf    { uint ind_data[]; };
+layout(std430, set = 0, binding = 1) readonly  buffer KeyBuf    { uint keys_sorted[]; };
+layout(std430, set = 0, binding = 2) writeonly buffer RangeBuf  { uvec2 tile_ranges[]; };
+
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    uint total_pairs = ind_data[8];
+    if (i >= total_pairs) return;
+
+    uint cur_tile = keys_sorted[i] >> 19u;
+    if (i == 0u) {
+        tile_ranges[cur_tile].x = 0u;
+    } else {
+        uint prev_tile = keys_sorted[i - 1u] >> 19u;
+        if (cur_tile != prev_tile) {
+            tile_ranges[prev_tile].y = i;
+            tile_ranges[cur_tile].x  = i;
+        }
+    }
+    if (i + 1u == total_pairs) {
+        tile_ranges[cur_tile].y = total_pairs;
+    }
+}

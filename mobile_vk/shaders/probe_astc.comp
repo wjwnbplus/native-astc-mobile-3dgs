@@ -1,0 +1,13 @@
+#version 450
+layout(local_size_x = 16, local_size_y = 1, local_size_z = 1) in;
+
+layout(set = 0, binding = 0) uniform sampler2D u_astc_tex;
+layout(std430, set = 0, binding = 1) writeonly buffer OutBuf {
+    vec4 out_vals[];
+};
+
+void main() {
+    uint gid = gl_GlobalInvocationID.x;
+    ivec2 coord = ivec2(int(gid & 63u), int(gid >> 6u));
+    out_vals[gid] = texelFetch(u_astc_tex, coord, 0);
+}

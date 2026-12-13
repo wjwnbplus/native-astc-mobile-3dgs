@@ -1,0 +1,33 @@
+#version 450
+// P0-4 Step 2B Pass 4a: 8-bit Radix Histogram (1024 items/WG, column-major hist[digit * num_wgs + wg])
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(push_constant) uniform PC { uint shift; } pc;
+layout(std430, set = 0, binding = 0) readonly  buffer IndBuf  { uint ind_data[]; };
+layout(std430, set = 0, binding = 1) readonly  buffer KeyIn   { uint keys_in[]; };
+layout(std430, set = 0, binding = 2) writeonly buffer HistBuf { uint hist_buf[]; };
+
+shared uint s_hist[256];
+
+void main() {
+    uint lid = gl_LocalInvocationID.x;
+    uint wg  = gl_WorkGroupID.x;
+    uint total_pairs = ind_data[8];
+    uint num_wgs     = ind_data[9];
+    if (wg >= num_wgs) return;
+
+    s_hist[lid] = 0u;
+    memoryBarrierShared(); barrier();
+
+    uint base = wg * 1024u;
+    for (uint c = 0u; c < 4u; ++c) {
+        uint idx = base + c * 256u + lid;
+        if (idx < total_pairs) {
+            uint d = (keys_in[idx] >> pc.shift) & 0xFFu;
+            atomicAdd(s_hist[d], 1u);
+        }
+    }
+    memoryBarrierShared(); barrier();
+
+    hist_buf[lid * num_wgs + wg] = s_hist[lid];
+}

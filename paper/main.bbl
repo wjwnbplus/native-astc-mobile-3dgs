@@ -1,0 +1,86 @@
+\begin{thebibliography}{10}
+
+\bibitem{hedman2018deep}
+Peter Hedman, Julien Philip, True Price, Jan-Michael Frahm, George Drettakis,
+  and Gabriel Brostow.
+\newblock Deep blending for free-viewpoint image-based rendering.
+\newblock {\em ACM Transactions on Graphics}, 37(6), 2018.
+
+\bibitem{kerbl20233dgs}
+Bernhard Kerbl, Georgios Kopanas, Thomas Leimk{\"u}hler, and George Drettakis.
+\newblock {3D Gaussian Splatting} for real-time radiance field rendering.
+\newblock {\em ACM Transactions on Graphics (SIGGRAPH)}, 42(4):1--14, 2023.
+
+\bibitem{kheradmand2025stochasticsplats}
+Shakiba Kheradmand, Delio Vicini, George Kopanas, Dmitry Lagun, Kwang~Moo Yi,
+  Mark Matthews, and Andrea Tagliasacchi.
+\newblock {StochasticSplats}: Stochastic rasterization for sorting-free {3D
+  Gaussian Splatting}.
+\newblock In {\em Proceedings of the IEEE/CVF International Conference on
+  Computer Vision}, 2025.
+
+\bibitem{knapitsch2017tanks}
+Arno Knapitsch, Jaesik Park, Qian-Yi Zhou, and Vladlen Koltun.
+\newblock Tanks and temples: Benchmarking large-scale scene reconstruction.
+\newblock {\em ACM Transactions on Graphics}, 36(4), 2017.
+
+\bibitem{morgenstern2024sog}
+Wieland Morgenstern, Florian Barthel, Anna Hilsmann, and Peter Eisert.
+\newblock Compact {3D} scene representation via self-organizing {Gaussian}
+  grids.
+\newblock In {\em European Conference on Computer Vision (ECCV)}, 2024.
+
+\bibitem{morgenstern2026kissgs}
+Wieland Morgenstern, Friedrich~Elias Branschke, Florian Fleischmann, Adrian
+  Szatmari, Paul Schlack, Florian Barthel, Peter Eisert, and Anna Hilsmann.
+\newblock {KISS-GS}: {3D Gaussian Splatting} compression kept simple.
+\newblock In {\em European Conference on Computer Vision}, pages 677--694,
+  2026.
+
+\bibitem{niedermayr2024compressed}
+Simon Niedermayr, Josef Stumpfegger, and R{\"u}diger Westermann.
+\newblock Compressed {3D Gaussian Splatting} for accelerated novel view
+  synthesis.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, pages 10349--10358, 2024.
+
+\bibitem{playcanvas2025sog}
+{PlayCanvas}.
+\newblock {PlayCanvas} spatially ordered {Gaussians} ({SOG}) format
+  specification and \texttt{splat-transform}.
+\newblock \url{https://github.com/playcanvas/splat-transform}, 2025.
+
+\bibitem{aras2023splats}
+Aras Pranckevi{\v{c}}ius.
+\newblock Making {Gaussian} splats smaller.
+\newblock
+  \url{https://aras-p.info/blog/2023/09/13/Making-Gaussian-Splats-smaller/},
+  2023.
+
+\bibitem{said2026qualcomm}
+Amir Said and Randall Rauwendaal.
+\newblock Compression of {3D Gaussian Splatting} data using {GPU}-friendly
+  graphics texture coding.
+\newblock {\em arXiv preprint arXiv:2607.14513}, 2026.
+
+\bibitem{khronos_astc}
+{The Khronos Group}.
+\newblock {\em {Khronos} Data Format Specification, Version 1.4.0}, 2025.
+\newblock Sections 23.10 and 23.23.
+  \url{https://registry.khronos.org/DataFormat/specs/1.4/dataformat.1.4.pdf}.
+
+\bibitem{uwa2026egsc}
+{UHD World Association}.
+\newblock Six degrees of freedom ({6DoF}) interactive {3D} image format.
+\newblock Technical Report T/UWA 050-2026, {UHD World Association}, 2026.
+\newblock Chapter 8, Efficient Gaussian Splat Coding.
+  \url{https://github.com/UHD-World-Association/spatial-vivid-egsc}.
+
+\bibitem{zhang2018lpips}
+Richard Zhang, Phillip Isola, Alexei~A. Efros, Eli Shechtman, and Oliver Wang.
+\newblock The unreasonable effectiveness of deep features as a perceptual
+  metric.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, pages 586--595, 2018.
+
+\end{thebibliography}

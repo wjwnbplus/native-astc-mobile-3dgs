@@ -1,0 +1,31 @@
+#version 450
+// P0-4 Step 2B Pass 4c: 1-WG Exclusive Scan over 256 digit_totals -> digit_offsets
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(std430, set = 0, binding = 0) readonly  buffer DTotBuf { uint digit_totals[]; };
+layout(std430, set = 0, binding = 1) writeonly buffer DOffBuf { uint digit_offsets[]; };
+
+shared uint s_scan[256];
+
+void main() {
+    uint lid = gl_LocalInvocationID.x;
+    s_scan[lid] = digit_totals[lid];
+    memoryBarrierShared(); barrier();
+    for (uint off = 1u; off < 256u; off <<= 1u) {
+        uint k = (lid + 1u) * (off << 1u) - 1u;
+        if (k < 256u) s_scan[k] += s_scan[k - off];
+        memoryBarrierShared(); barrier();
+    }
+    if (lid == 0u) s_scan[255] = 0u;
+    memoryBarrierShared(); barrier();
+    for (uint off = 128u; off > 0u; off >>= 1u) {
+        uint k = (lid + 1u) * (off << 1u) - 1u;
+        if (k < 256u) {
+            uint tmp = s_scan[k - off];
+            s_scan[k - off] = s_scan[k];
+            s_scan[k] += tmp;
+        }
+        memoryBarrierShared(); barrier();
+    }
+    digit_offsets[lid] = s_scan[lid];
+}

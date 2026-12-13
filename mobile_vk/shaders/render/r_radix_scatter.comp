@@ -1,0 +1,62 @@
+#version 450
+// P0-4 Step 2B Pass 4d: 100% Bit-Exact Stable 8-Bit LSD Radix Scatter (9 KB Shared Memory, Zero Subgroup Extensions!)
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(push_constant) uniform PC { uint shift; } pc;
+layout(std430, set = 0, binding = 0) readonly  buffer IndBuf  { uint ind_data[]; };
+layout(std430, set = 0, binding = 1) readonly  buffer KeyIn   { uint keys_in[]; };
+layout(std430, set = 0, binding = 2) readonly  buffer ValIn   { uint vals_in[]; };
+layout(std430, set = 0, binding = 3) writeonly buffer KeyOut  { uint keys_out[]; };
+layout(std430, set = 0, binding = 4) writeonly buffer ValOut  { uint vals_out[]; };
+layout(std430, set = 0, binding = 5) readonly  buffer HistBuf { uint hist_buf[]; };
+layout(std430, set = 0, binding = 6) readonly  buffer DOffBuf { uint digit_offsets[]; };
+
+shared uint s_bits[256][8];   // 8 KB: bitmask of which threads [0..255] have digit d
+shared uint s_bin_off[256];   // 1 KB: running global destination offset per digit for this WG
+
+void main() {
+    uint lid = gl_LocalInvocationID.x;
+    uint wg  = gl_WorkGroupID.x;
+    uint total_pairs = ind_data[8];
+    uint num_wgs     = ind_data[9];
+    if (wg >= num_wgs) return;
+
+    s_bin_off[lid] = digit_offsets[lid] + hist_buf[lid * num_wgs + wg];
+    memoryBarrierShared(); barrier();
+
+    uint widx = lid >> 5u;
+    uint bit  = 1u << (lid & 31u);
+    uint mask = bit - 1u;
+    uint base = wg * 1024u;
+
+    for (uint c = 0u; c < 4u; ++c) {
+        for (uint k = 0u; k < 8u; ++k) s_bits[lid][k] = 0u;
+        memoryBarrierShared(); barrier();
+
+        uint idx = base + c * 256u + lid;
+        bool valid = (idx < total_pairs);
+        uint key = 0u, val = 0u, d = 0u;
+        if (valid) {
+            key = keys_in[idx];
+            val = vals_in[idx];
+            d = (key >> pc.shift) & 0xFFu;
+            atomicOr(s_bits[d][widx], bit);
+        }
+        memoryBarrierShared(); barrier();
+
+        if (valid) {
+            uint rank = 0u;
+            for (uint k = 0u; k < widx; ++k) rank += bitCount(s_bits[d][k]);
+            rank += bitCount(s_bits[d][widx] & mask);
+            uint dst = s_bin_off[d] + rank;
+            keys_out[dst] = key;
+            vals_out[dst] = val;
+        }
+        memoryBarrierShared(); barrier();
+
+        uint tot = 0u;
+        for (uint k = 0u; k < 8u; ++k) tot += bitCount(s_bits[lid][k]);
+        s_bin_off[lid] += tot;
+        memoryBarrierShared(); barrier();
+    }
+}

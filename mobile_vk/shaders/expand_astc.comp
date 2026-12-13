@@ -1,0 +1,38 @@
+#version 450
+// Offline (outside benchmark timing) exact same-codeword expander:
+// Reads native ASTC mip 0 via texelFetch under the active Vulkan decode mode,
+// writes matched-precision ordinary texture (RGBA16F / RGBA8 / RG16F / RG8).
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+
+layout(push_constant) uniform PC {
+    uint W;
+    uint H;
+    uint layers;
+    uint pack_ra_to_rg; // 1 = store (v.r, v.a, 0, 0) for compact RG16F/RG8 DP layers
+} pc;
+
+layout(set = 0, binding = 0) uniform sampler2DArray u_src_astc;
+#if defined(FMT_RGBA16F)
+layout(set = 0, binding = 1, rgba16f) writeonly uniform image2DArray u_dst_img;
+#elif defined(FMT_RG16F)
+layout(set = 0, binding = 1, rg16f) writeonly uniform image2DArray u_dst_img;
+#elif defined(FMT_RGBA8)
+layout(set = 0, binding = 1, rgba8) writeonly uniform image2DArray u_dst_img;
+#elif defined(FMT_RG8)
+layout(set = 0, binding = 1, rg8) writeonly uniform image2DArray u_dst_img;
+#else
+#error "Must define FMT_RGBA16F / FMT_RG16F / FMT_RGBA8 / FMT_RG8"
+#endif
+
+void main() {
+    uint x = gl_GlobalInvocationID.x;
+    uint y = gl_GlobalInvocationID.y;
+    uint z = gl_GlobalInvocationID.z;
+    if (x >= pc.W || y >= pc.H || z >= pc.layers) return;
+    vec4 v = texelFetch(u_src_astc, ivec3(int(x), int(y), int(z)), 0);
+    if (pc.pack_ra_to_rg != 0u) {
+        imageStore(u_dst_img, ivec3(int(x), int(y), int(z)), vec4(v.r, v.a, 0.0, 0.0));
+    } else {
+        imageStore(u_dst_img, ivec3(int(x), int(y), int(z)), v);
+    }
+}

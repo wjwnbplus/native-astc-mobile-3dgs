@@ -1,0 +1,2498 @@
+[
+  {
+    "group": "truck_eqpts",
+    "pack": "truck_p0_fp16.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 1941107,
+    "pair_cap": 2042258,
+    "mem_mb": {
+      "logical_asset": 96.3379,
+      "vk_alloc_asset": 96.3379,
+      "prep_out": 38.5352,
+      "sort_scratch": 44.3754,
+      "fb": 2.22208,
+      "peak_total": 181.471
+    },
+    "mean": [
+      25.4156,
+      21.8597,
+      26.2323
+    ],
+    "p95": [
+      27.1806,
+      23.4112,
+      27.9796
+    ],
+    "stages": {
+      "preprocess": [
+        4.11252,
+        3.36766,
+        4.27872
+      ],
+      "scan_bin": [
+        1.44187,
+        1.05669,
+        1.60124
+      ],
+      "radix_sort": [
+        6.89246,
+        5.86627,
+        7.23262
+      ],
+      "tile_ranges": [
+        0.136432,
+        0.117634,
+        0.237802
+      ],
+      "rasterize": [
+        12.8324,
+        11.4514,
+        12.8819
+      ],
+      "total": [
+        25.4156,
+        21.8597,
+        26.2323
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 21.8597,
+        "p95": 23.4112,
+        "stages_mean": {
+          "preprocess": 3.36766,
+          "scan_bin": 1.05669,
+          "radix_sort": 5.86627,
+          "tile_ranges": 0.117634,
+          "rasterize": 11.4514,
+          "total": 21.8597
+        }
+      },
+      {
+        "mean": 25.4156,
+        "p95": 27.1806,
+        "stages_mean": {
+          "preprocess": 4.11252,
+          "scan_bin": 1.44187,
+          "radix_sort": 6.89246,
+          "tile_ranges": 0.136432,
+          "rasterize": 12.8324,
+          "total": 25.4156
+        }
+      },
+      {
+        "mean": 26.2323,
+        "p95": 27.9796,
+        "stages_mean": {
+          "preprocess": 4.27872,
+          "scan_bin": 1.60124,
+          "radix_sort": 7.23262,
+          "tile_ranges": 0.237802,
+          "rasterize": 12.8819,
+          "total": 26.2323
+        }
+      }
+    ]
+  },
+  {
+    "group": "truck_eqpts",
+    "pack": "truck_p0_fp16.gspk",
+    "mode": "native",
+    "no_defer": 1,
+    "max_pairs": 1941107,
+    "pair_cap": 2042258,
+    "mem_mb": {
+      "logical_asset": 96.3379,
+      "vk_alloc_asset": 96.3379,
+      "prep_out": 38.5352,
+      "sort_scratch": 44.3754,
+      "fb": 2.22208,
+      "peak_total": 181.471
+    },
+    "mean": [
+      26.8628,
+      26.8554,
+      27.0049
+    ],
+    "p95": [
+      28.4882,
+      28.4698,
+      28.857
+    ],
+    "stages": {
+      "preprocess": [
+        5.12446,
+        5.1235,
+        5.14521
+      ],
+      "scan_bin": [
+        1.49877,
+        1.40973,
+        1.50175
+      ],
+      "radix_sort": [
+        7.19028,
+        7.17218,
+        7.25674
+      ],
+      "tile_ranges": [
+        0.221962,
+        0.217055,
+        0.230965
+      ],
+      "rasterize": [
+        12.8703,
+        12.8455,
+        12.9148
+      ],
+      "total": [
+        26.8628,
+        26.8554,
+        27.0049
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 26.8554,
+        "p95": 28.857,
+        "stages_mean": {
+          "preprocess": 5.1235,
+          "scan_bin": 1.40973,
+          "radix_sort": 7.19028,
+          "tile_ranges": 0.217055,
+          "rasterize": 12.9148,
+          "total": 26.8554
+        }
+      },
+      {
+        "mean": 27.0049,
+        "p95": 28.4882,
+        "stages_mean": {
+          "preprocess": 5.14521,
+          "scan_bin": 1.50175,
+          "radix_sort": 7.25674,
+          "tile_ranges": 0.230965,
+          "rasterize": 12.8703,
+          "total": 27.0049
+        }
+      },
+      {
+        "mean": 26.8628,
+        "p95": 28.4698,
+        "stages_mean": {
+          "preprocess": 5.12446,
+          "scan_bin": 1.49877,
+          "radix_sort": 7.17218,
+          "tile_ranges": 0.221962,
+          "rasterize": 12.8455,
+          "total": 26.8628
+        }
+      }
+    ]
+  },
+  {
+    "group": "truck_eqpts",
+    "pack": "truck_p1_hybu8.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 1941378,
+    "pair_cap": 2042542,
+    "mem_mb": {
+      "logical_asset": 14.7252,
+      "vk_alloc_asset": 14.7712,
+      "prep_out": 38.5352,
+      "sort_scratch": 44.38,
+      "fb": 2.22208,
+      "peak_total": 99.9084
+    },
+    "mean": [
+      24.831,
+      24.7122,
+      24.9596
+    ],
+    "p95": [
+      26.6703,
+      26.2677,
+      26.7624
+    ],
+    "stages": {
+      "preprocess": [
+        2.43789,
+        2.40175,
+        2.57023
+      ],
+      "scan_bin": [
+        1.92426,
+        1.91925,
+        1.96466
+      ],
+      "radix_sort": [
+        7.33785,
+        7.27056,
+        7.37856
+      ],
+      "tile_ranges": [
+        0.222617,
+        0.219936,
+        0.226038
+      ],
+      "rasterize": [
+        12.8693,
+        12.8643,
+        12.8957
+      ],
+      "total": [
+        24.831,
+        24.7122,
+        24.9596
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 24.7122,
+        "p95": 26.7624,
+        "stages_mean": {
+          "preprocess": 2.40175,
+          "scan_bin": 1.92426,
+          "radix_sort": 7.27056,
+          "tile_ranges": 0.219936,
+          "rasterize": 12.8957,
+          "total": 24.7122
+        }
+      },
+      {
+        "mean": 24.831,
+        "p95": 26.2677,
+        "stages_mean": {
+          "preprocess": 2.43789,
+          "scan_bin": 1.91925,
+          "radix_sort": 7.37856,
+          "tile_ranges": 0.226038,
+          "rasterize": 12.8693,
+          "total": 24.831
+        }
+      },
+      {
+        "mean": 24.9596,
+        "p95": 26.6703,
+        "stages_mean": {
+          "preprocess": 2.57023,
+          "scan_bin": 1.96466,
+          "radix_sort": 7.33785,
+          "tile_ranges": 0.222617,
+          "rasterize": 12.8643,
+          "total": 24.9596
+        }
+      }
+    ]
+  },
+  {
+    "group": "truck_eqpts",
+    "pack": "truck_p2_c4gu8.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 1943819,
+    "pair_cap": 2045105,
+    "mem_mb": {
+      "logical_asset": 13.1195,
+      "vk_alloc_asset": 13.1656,
+      "prep_out": 38.5352,
+      "sort_scratch": 44.424,
+      "fb": 2.22208,
+      "peak_total": 98.3468
+    },
+    "mean": [
+      24.5984,
+      23.4032,
+      24.6622
+    ],
+    "p95": [
+      26.1653,
+      25.0994,
+      26.3576
+    ],
+    "stages": {
+      "preprocess": [
+        2.34641,
+        2.01813,
+        2.36435
+      ],
+      "scan_bin": [
+        1.90831,
+        1.46579,
+        1.90975
+      ],
+      "radix_sort": [
+        7.22956,
+        6.77202,
+        7.27126
+      ],
+      "tile_ranges": [
+        0.216368,
+        0.132935,
+        0.218813
+      ],
+      "rasterize": [
+        12.9019,
+        12.8939,
+        13.0143
+      ],
+      "total": [
+        24.5984,
+        23.4032,
+        24.6622
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 23.4032,
+        "p95": 25.0994,
+        "stages_mean": {
+          "preprocess": 2.01813,
+          "scan_bin": 1.46579,
+          "radix_sort": 6.77202,
+          "tile_ranges": 0.132935,
+          "rasterize": 13.0143,
+          "total": 23.4032
+        }
+      },
+      {
+        "mean": 24.6622,
+        "p95": 26.1653,
+        "stages_mean": {
+          "preprocess": 2.36435,
+          "scan_bin": 1.90831,
+          "radix_sort": 7.27126,
+          "tile_ranges": 0.216368,
+          "rasterize": 12.9019,
+          "total": 24.6622
+        }
+      },
+      {
+        "mean": 24.5984,
+        "p95": 26.3576,
+        "stages_mean": {
+          "preprocess": 2.34641,
+          "scan_bin": 1.90975,
+          "radix_sort": 7.22956,
+          "tile_ranges": 0.218813,
+          "rasterize": 12.8939,
+          "total": 24.5984
+        }
+      }
+    ]
+  },
+  {
+    "group": "truck_eqpts",
+    "pack": "truck_p3_s4qu8.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 1932442,
+    "pair_cap": 2033160,
+    "mem_mb": {
+      "logical_asset": 11.5139,
+      "vk_alloc_asset": 11.5599,
+      "prep_out": 38.5352,
+      "sort_scratch": 44.2206,
+      "fb": 2.22208,
+      "peak_total": 96.5378
+    },
+    "mean": [
+      24.5542,
+      20.8342,
+      24.6791
+    ],
+    "p95": [
+      26.1423,
+      22.2781,
+      26.2383
+    ],
+    "stages": {
+      "preprocess": [
+        2.32063,
+        1.95519,
+        2.32118
+      ],
+      "scan_bin": [
+        1.95099,
+        1.45308,
+        1.971
+      ],
+      "radix_sort": [
+        7.19595,
+        5.91432,
+        7.3048
+      ],
+      "tile_ranges": [
+        0.218793,
+        0.123712,
+        0.220807
+      ],
+      "rasterize": [
+        12.8639,
+        11.3879,
+        12.8652
+      ],
+      "total": [
+        24.5542,
+        20.8342,
+        24.6791
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 24.5542,
+        "p95": 26.1423,
+        "stages_mean": {
+          "preprocess": 2.32118,
+          "scan_bin": 1.95099,
+          "radix_sort": 7.19595,
+          "tile_ranges": 0.220807,
+          "rasterize": 12.8652,
+          "total": 24.5542
+        }
+      },
+      {
+        "mean": 24.6791,
+        "p95": 26.2383,
+        "stages_mean": {
+          "preprocess": 2.32063,
+          "scan_bin": 1.971,
+          "radix_sort": 7.3048,
+          "tile_ranges": 0.218793,
+          "rasterize": 12.8639,
+          "total": 24.6791
+        }
+      },
+      {
+        "mean": 20.8342,
+        "p95": 22.2781,
+        "stages_mean": {
+          "preprocess": 1.95519,
+          "scan_bin": 1.45308,
+          "radix_sort": 5.91432,
+          "tile_ranges": 0.123712,
+          "rasterize": 11.3879,
+          "total": 20.8342
+        }
+      }
+    ]
+  },
+  {
+    "group": "truck_eqpts",
+    "pack": "truck_p3_s4qu8.gspk",
+    "mode": "native",
+    "no_defer": 1,
+    "max_pairs": 1932442,
+    "pair_cap": 2033160,
+    "mem_mb": {
+      "logical_asset": 11.5139,
+      "vk_alloc_asset": 11.5599,
+      "prep_out": 38.5352,
+      "sort_scratch": 44.2206,
+      "fb": 2.22208,
+      "peak_total": 96.5378
+    },
+    "mean": [
+      24.8005,
+      24.6296,
+      24.8216
+    ],
+    "p95": [
+      26.2124,
+      26.0178,
+      26.472
+    ],
+    "stages": {
+      "preprocess": [
+        2.33311,
+        2.33292,
+        2.33849
+      ],
+      "scan_bin": [
+        1.99653,
+        1.97153,
+        2.00684
+      ],
+      "radix_sort": [
+        7.33425,
+        7.23682,
+        7.36366
+      ],
+      "tile_ranges": [
+        0.231844,
+        0.221814,
+        0.232687
+      ],
+      "rasterize": [
+        12.8754,
+        12.861,
+        12.9149
+      ],
+      "total": [
+        24.8005,
+        24.6296,
+        24.8216
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 24.8216,
+        "p95": 26.2124,
+        "stages_mean": {
+          "preprocess": 2.33292,
+          "scan_bin": 2.00684,
+          "radix_sort": 7.33425,
+          "tile_ranges": 0.232687,
+          "rasterize": 12.9149,
+          "total": 24.8216
+        }
+      },
+      {
+        "mean": 24.6296,
+        "p95": 26.0178,
+        "stages_mean": {
+          "preprocess": 2.33849,
+          "scan_bin": 1.97153,
+          "radix_sort": 7.23682,
+          "tile_ranges": 0.221814,
+          "rasterize": 12.861,
+          "total": 24.6296
+        }
+      },
+      {
+        "mean": 24.8005,
+        "p95": 26.472,
+        "stages_mean": {
+          "preprocess": 2.33311,
+          "scan_bin": 1.99653,
+          "radix_sort": 7.36366,
+          "tile_ranges": 0.231844,
+          "rasterize": 12.8754,
+          "total": 24.8005
+        }
+      }
+    ]
+  },
+  {
+    "group": "truck_eqpts",
+    "pack": "truck_p3_s4qu8.gspk",
+    "mode": "native_u8",
+    "no_defer": 0,
+    "max_pairs": 1944844,
+    "pair_cap": 2046182,
+    "mem_mb": {
+      "logical_asset": 11.5139,
+      "vk_alloc_asset": 11.5599,
+      "prep_out": 38.5352,
+      "sort_scratch": 44.4423,
+      "fb": 2.22208,
+      "peak_total": 96.7595
+    },
+    "mean": [
+      24.6428,
+      24.6164,
+      24.8382
+    ],
+    "p95": [
+      26.1952,
+      26.1374,
+      26.3082
+    ],
+    "stages": {
+      "preprocess": [
+        2.33616,
+        2.28617,
+        2.36036
+      ],
+      "scan_bin": [
+        1.95206,
+        1.94399,
+        1.9948
+      ],
+      "radix_sort": [
+        7.27686,
+        7.22249,
+        7.38935
+      ],
+      "tile_ranges": [
+        0.220975,
+        0.213594,
+        0.226897
+      ],
+      "rasterize": [
+        12.891,
+        12.8877,
+        12.895
+      ],
+      "total": [
+        24.6428,
+        24.6164,
+        24.8382
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 24.8382,
+        "p95": 26.1374,
+        "stages_mean": {
+          "preprocess": 2.33616,
+          "scan_bin": 1.9948,
+          "radix_sort": 7.38935,
+          "tile_ranges": 0.226897,
+          "rasterize": 12.891,
+          "total": 24.8382
+        }
+      },
+      {
+        "mean": 24.6164,
+        "p95": 26.3082,
+        "stages_mean": {
+          "preprocess": 2.28617,
+          "scan_bin": 1.95206,
+          "radix_sort": 7.27686,
+          "tile_ranges": 0.213594,
+          "rasterize": 12.8877,
+          "total": 24.6164
+        }
+      },
+      {
+        "mean": 24.6428,
+        "p95": 26.1952,
+        "stages_mean": {
+          "preprocess": 2.36036,
+          "scan_bin": 1.94399,
+          "radix_sort": 7.22249,
+          "tile_ranges": 0.220975,
+          "rasterize": 12.895,
+          "total": 24.6428
+        }
+      }
+    ]
+  },
+  {
+    "group": "truck_eqpts",
+    "pack": "truck_p3_s4qu8.gspk",
+    "mode": "expanded_fp16",
+    "no_defer": 0,
+    "max_pairs": 1932442,
+    "pair_cap": 2033160,
+    "mem_mb": {
+      "logical_asset": 122.831,
+      "vk_alloc_asset": 122.831,
+      "prep_out": 38.5352,
+      "sort_scratch": 44.2206,
+      "fb": 2.22208,
+      "peak_total": 207.809
+    },
+    "mean": [
+      27.3701,
+      27.2911,
+      28.9785
+    ],
+    "p95": [
+      29.0844,
+      28.6541,
+      33.3305
+    ],
+    "stages": {
+      "preprocess": [
+        5.62895,
+        4.37124,
+        5.9019
+      ],
+      "scan_bin": [
+        1.36143,
+        1.30273,
+        1.44832
+      ],
+      "radix_sort": [
+        7.19831,
+        7.04078,
+        7.24346
+      ],
+      "tile_ranges": [
+        0.166002,
+        0.138993,
+        0.229275
+      ],
+      "rasterize": [
+        12.8653,
+        12.821,
+        15.922
+      ],
+      "total": [
+        27.3701,
+        27.2911,
+        28.9785
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 28.9785,
+        "p95": 33.3305,
+        "stages_mean": {
+          "preprocess": 4.37124,
+          "scan_bin": 1.30273,
+          "radix_sort": 7.24346,
+          "tile_ranges": 0.138993,
+          "rasterize": 15.922,
+          "total": 28.9785
+        }
+      },
+      {
+        "mean": 27.2911,
+        "p95": 28.6541,
+        "stages_mean": {
+          "preprocess": 5.9019,
+          "scan_bin": 1.36143,
+          "radix_sort": 7.04078,
+          "tile_ranges": 0.166002,
+          "rasterize": 12.821,
+          "total": 27.2911
+        }
+      },
+      {
+        "mean": 27.3701,
+        "p95": 29.0844,
+        "stages_mean": {
+          "preprocess": 5.62895,
+          "scan_bin": 1.44832,
+          "radix_sort": 7.19831,
+          "tile_ranges": 0.229275,
+          "rasterize": 12.8653,
+          "total": 27.3701
+        }
+      }
+    ]
+  },
+  {
+    "group": "truck_eqpts",
+    "pack": "truck_p3_s4qu8.gspk",
+    "mode": "expanded_u8",
+    "no_defer": 0,
+    "max_pairs": 1944844,
+    "pair_cap": 2046182,
+    "mem_mb": {
+      "logical_asset": 65.0281,
+      "vk_alloc_asset": 65.0281,
+      "prep_out": 38.5352,
+      "sort_scratch": 44.4423,
+      "fb": 2.22208,
+      "peak_total": 150.228
+    },
+    "mean": [
+      25.369,
+      25.3242,
+      26.1858
+    ],
+    "p95": [
+      27.6361,
+      26.9905,
+      28.0543
+    ],
+    "stages": {
+      "preprocess": [
+        4.28433,
+        3.2111,
+        4.45644
+      ],
+      "scan_bin": [
+        1.29149,
+        1.25976,
+        1.57288
+      ],
+      "radix_sort": [
+        7.05788,
+        6.84155,
+        7.11598
+      ],
+      "tile_ranges": [
+        0.152839,
+        0.129231,
+        0.218801
+      ],
+      "rasterize": [
+        12.8797,
+        12.8224,
+        13.5845
+      ],
+      "total": [
+        25.369,
+        25.3242,
+        26.1858
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 25.3242,
+        "p95": 28.0543,
+        "stages_mean": {
+          "preprocess": 3.2111,
+          "scan_bin": 1.25976,
+          "radix_sort": 7.11598,
+          "tile_ranges": 0.152839,
+          "rasterize": 13.5845,
+          "total": 25.3242
+        }
+      },
+      {
+        "mean": 26.1858,
+        "p95": 27.6361,
+        "stages_mean": {
+          "preprocess": 4.45644,
+          "scan_bin": 1.57288,
+          "radix_sort": 7.05788,
+          "tile_ranges": 0.218801,
+          "rasterize": 12.8797,
+          "total": 26.1858
+        }
+      },
+      {
+        "mean": 25.369,
+        "p95": 26.9905,
+        "stages_mean": {
+          "preprocess": 4.28433,
+          "scan_bin": 1.29149,
+          "radix_sort": 6.84155,
+          "tile_ranges": 0.129231,
+          "rasterize": 12.8224,
+          "total": 25.369
+        }
+      }
+    ]
+  },
+  {
+    "group": "truck_eqpts",
+    "pack": "truck_p4_full4.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 1943717,
+    "pair_cap": 2044998,
+    "mem_mb": {
+      "logical_asset": 10.7111,
+      "vk_alloc_asset": 10.7571,
+      "prep_out": 38.5352,
+      "sort_scratch": 44.4223,
+      "fb": 2.22208,
+      "peak_total": 95.9367
+    },
+    "mean": [
+      24.2851,
+      20.8929,
+      24.776
+    ],
+    "p95": [
+      26.3718,
+      22.6689,
+      26.4449
+    ],
+    "stages": {
+      "preprocess": [
+        2.31181,
+        1.94231,
+        2.35084
+      ],
+      "scan_bin": [
+        1.62083,
+        1.41971,
+        1.96563
+      ],
+      "radix_sort": [
+        6.85479,
+        5.93213,
+        7.35274
+      ],
+      "tile_ranges": [
+        0.131005,
+        0.125187,
+        0.222821
+      ],
+      "rasterize": [
+        12.923,
+        11.4736,
+        13.3277
+      ],
+      "total": [
+        24.2851,
+        20.8929,
+        24.776
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 24.2851,
+        "p95": 26.4449,
+        "stages_mean": {
+          "preprocess": 2.35084,
+          "scan_bin": 1.62083,
+          "radix_sort": 6.85479,
+          "tile_ranges": 0.131005,
+          "rasterize": 13.3277,
+          "total": 24.2851
+        }
+      },
+      {
+        "mean": 20.8929,
+        "p95": 22.6689,
+        "stages_mean": {
+          "preprocess": 1.94231,
+          "scan_bin": 1.41971,
+          "radix_sort": 5.93213,
+          "tile_ranges": 0.125187,
+          "rasterize": 11.4736,
+          "total": 20.8929
+        }
+      },
+      {
+        "mean": 24.776,
+        "p95": 26.3718,
+        "stages_mean": {
+          "preprocess": 2.31181,
+          "scan_bin": 1.96563,
+          "radix_sort": 7.35274,
+          "tile_ranges": 0.222821,
+          "rasterize": 12.923,
+          "total": 24.776
+        }
+      }
+    ]
+  },
+  {
+    "group": "truck_ste",
+    "pack": "truck_ste_p1_896.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 1963953,
+    "pair_cap": 2066246,
+    "mem_mb": {
+      "logical_asset": 14.7252,
+      "vk_alloc_asset": 14.7712,
+      "prep_out": 38.5352,
+      "sort_scratch": 44.7828,
+      "fb": 2.22208,
+      "peak_total": 100.311
+    },
+    "mean": [
+      24.9675,
+      24.8674,
+      25.2235
+    ],
+    "p95": [
+      26.459,
+      26.4396,
+      26.6333
+    ],
+    "stages": {
+      "preprocess": [
+        2.45165,
+        2.40248,
+        2.56821
+      ],
+      "scan_bin": [
+        1.95717,
+        1.92086,
+        1.99598
+      ],
+      "radix_sort": [
+        7.40801,
+        7.39699,
+        7.52195
+      ],
+      "tile_ranges": [
+        0.227908,
+        0.223069,
+        0.230366
+      ],
+      "rasterize": [
+        12.9203,
+        12.9095,
+        12.924
+      ],
+      "total": [
+        24.9675,
+        24.8674,
+        25.2235
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 25.2235,
+        "p95": 26.459,
+        "stages_mean": {
+          "preprocess": 2.56821,
+          "scan_bin": 1.99598,
+          "radix_sort": 7.52195,
+          "tile_ranges": 0.227908,
+          "rasterize": 12.9095,
+          "total": 25.2235
+        }
+      },
+      {
+        "mean": 24.8674,
+        "p95": 26.6333,
+        "stages_mean": {
+          "preprocess": 2.40248,
+          "scan_bin": 1.92086,
+          "radix_sort": 7.39699,
+          "tile_ranges": 0.223069,
+          "rasterize": 12.924,
+          "total": 24.8674
+        }
+      },
+      {
+        "mean": 24.9675,
+        "p95": 26.4396,
+        "stages_mean": {
+          "preprocess": 2.45165,
+          "scan_bin": 1.95717,
+          "radix_sort": 7.40801,
+          "tile_ranges": 0.230366,
+          "rasterize": 12.9203,
+          "total": 24.9675
+        }
+      }
+    ]
+  },
+  {
+    "group": "truck_ste",
+    "pack": "truck_ste_p2_960.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 2082917,
+    "pair_cap": 2191158,
+    "mem_mb": {
+      "logical_asset": 15.0477,
+      "vk_alloc_asset": 15.0477,
+      "prep_out": 44.2368,
+      "sort_scratch": 48.3322,
+      "fb": 2.22208,
+      "peak_total": 109.839
+    },
+    "mean": [
+      26.9821,
+      26.8353,
+      27.2408
+    ],
+    "p95": [
+      28.8708,
+      28.7224,
+      28.9979
+    ],
+    "stages": {
+      "preprocess": [
+        2.6606,
+        2.51478,
+        2.77028
+      ],
+      "scan_bin": [
+        2.09726,
+        2.08549,
+        2.1281
+      ],
+      "radix_sort": [
+        8.07506,
+        8.03472,
+        8.1721
+      ],
+      "tile_ranges": [
+        0.248987,
+        0.23978,
+        0.254673
+      ],
+      "rasterize": [
+        13.9214,
+        13.9202,
+        13.9348
+      ],
+      "total": [
+        26.9821,
+        26.8353,
+        27.2408
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 26.8353,
+        "p95": 28.7224,
+        "stages_mean": {
+          "preprocess": 2.51478,
+          "scan_bin": 2.08549,
+          "radix_sort": 8.07506,
+          "tile_ranges": 0.23978,
+          "rasterize": 13.9202,
+          "total": 26.8353
+        }
+      },
+      {
+        "mean": 27.2408,
+        "p95": 28.8708,
+        "stages_mean": {
+          "preprocess": 2.77028,
+          "scan_bin": 2.1281,
+          "radix_sort": 8.1721,
+          "tile_ranges": 0.248987,
+          "rasterize": 13.9214,
+          "total": 27.2408
+        }
+      },
+      {
+        "mean": 26.9821,
+        "p95": 28.9979,
+        "stages_mean": {
+          "preprocess": 2.6606,
+          "scan_bin": 2.09726,
+          "radix_sort": 8.03472,
+          "tile_ranges": 0.254673,
+          "rasterize": 13.9348,
+          "total": 26.9821
+        }
+      }
+    ]
+  },
+  {
+    "group": "truck_ste",
+    "pack": "truck_ste_p3_1024.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 2186911,
+    "pair_cap": 2300352,
+    "mem_mb": {
+      "logical_asset": 15.0464,
+      "vk_alloc_asset": 15.102,
+      "prep_out": 50.3316,
+      "sort_scratch": 51.713,
+      "fb": 2.22208,
+      "peak_total": 119.369
+    },
+    "mean": [
+      28.9681,
+      28.8926,
+      29.0942
+    ],
+    "p95": [
+      31.2183,
+      30.9816,
+      31.4402
+    ],
+    "stages": {
+      "preprocess": [
+        2.90828,
+        2.88737,
+        2.97876
+      ],
+      "scan_bin": [
+        2.19033,
+        2.17743,
+        2.20747
+      ],
+      "radix_sort": [
+        8.59111,
+        8.51447,
+        8.64774
+      ],
+      "tile_ranges": [
+        0.263924,
+        0.26358,
+        0.267904
+      ],
+      "rasterize": [
+        15.0143,
+        15.0135,
+        15.0288
+      ],
+      "total": [
+        28.9681,
+        28.8926,
+        29.0942
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 28.9681,
+        "p95": 30.9816,
+        "stages_mean": {
+          "preprocess": 2.88737,
+          "scan_bin": 2.20747,
+          "radix_sort": 8.59111,
+          "tile_ranges": 0.267904,
+          "rasterize": 15.0143,
+          "total": 28.9681
+        }
+      },
+      {
+        "mean": 29.0942,
+        "p95": 31.4402,
+        "stages_mean": {
+          "preprocess": 2.97876,
+          "scan_bin": 2.19033,
+          "radix_sort": 8.64774,
+          "tile_ranges": 0.263924,
+          "rasterize": 15.0135,
+          "total": 29.0942
+        }
+      },
+      {
+        "mean": 28.8926,
+        "p95": 31.2183,
+        "stages_mean": {
+          "preprocess": 2.90828,
+          "scan_bin": 2.17743,
+          "radix_sort": 8.51447,
+          "tile_ranges": 0.26358,
+          "rasterize": 15.0288,
+          "total": 28.8926
+        }
+      }
+    ]
+  },
+  {
+    "group": "drjohnson_eqpts",
+    "pack": "drjohnson_p0_fp16.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 2648108,
+    "pair_cap": 2784609,
+    "mem_mb": {
+      "logical_asset": 172.8,
+      "vk_alloc_asset": 172.8,
+      "prep_out": 69.12,
+      "sort_scratch": 64.6637,
+      "fb": 4.73088,
+      "peak_total": 311.315
+    },
+    "mean": [
+      31.7017,
+      31.4987,
+      32.0698
+    ],
+    "p95": [
+      43.7649,
+      42.3795,
+      44.1017
+    ],
+    "stages": {
+      "preprocess": [
+        4.67594,
+        4.55938,
+        4.93738
+      ],
+      "scan_bin": [
+        1.72392,
+        1.70439,
+        1.72951
+      ],
+      "radix_sort": [
+        8.68442,
+        8.51923,
+        8.70148
+      ],
+      "tile_ranges": [
+        0.264012,
+        0.232044,
+        0.343285
+      ],
+      "rasterize": [
+        16.4103,
+        16.3476,
+        16.4374
+      ],
+      "total": [
+        31.7017,
+        31.4987,
+        32.0698
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 32.0698,
+        "p95": 44.1017,
+        "stages_mean": {
+          "preprocess": 4.93738,
+          "scan_bin": 1.72951,
+          "radix_sort": 8.70148,
+          "tile_ranges": 0.264012,
+          "rasterize": 16.4374,
+          "total": 32.0698
+        }
+      },
+      {
+        "mean": 31.7017,
+        "p95": 42.3795,
+        "stages_mean": {
+          "preprocess": 4.55938,
+          "scan_bin": 1.70439,
+          "radix_sort": 8.68442,
+          "tile_ranges": 0.343285,
+          "rasterize": 16.4103,
+          "total": 31.7017
+        }
+      },
+      {
+        "mean": 31.4987,
+        "p95": 43.7649,
+        "stages_mean": {
+          "preprocess": 4.67594,
+          "scan_bin": 1.72392,
+          "radix_sort": 8.51923,
+          "tile_ranges": 0.232044,
+          "rasterize": 16.3476,
+          "total": 31.4987
+        }
+      }
+    ]
+  },
+  {
+    "group": "drjohnson_eqpts",
+    "pack": "drjohnson_p0_fp16.gspk",
+    "mode": "native",
+    "no_defer": 1,
+    "max_pairs": 2648108,
+    "pair_cap": 2784609,
+    "mem_mb": {
+      "logical_asset": 172.8,
+      "vk_alloc_asset": 172.8,
+      "prep_out": 69.12,
+      "sort_scratch": 64.6637,
+      "fb": 4.73088,
+      "peak_total": 311.315
+    },
+    "mean": [
+      34.7085,
+      34.6649,
+      35.6758
+    ],
+    "p95": [
+      47.5253,
+      44.5634,
+      48.8202
+    ],
+    "stages": {
+      "preprocess": [
+        8.02857,
+        7.95173,
+        8.49988
+      ],
+      "scan_bin": [
+        1.61607,
+        1.58964,
+        1.65567
+      ],
+      "radix_sort": [
+        8.53455,
+        8.41742,
+        8.69654
+      ],
+      "tile_ranges": [
+        0.27582,
+        0.255976,
+        0.37389
+      ],
+      "rasterize": [
+        16.3535,
+        16.3502,
+        16.4498
+      ],
+      "total": [
+        34.7085,
+        34.6649,
+        35.6758
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 34.7085,
+        "p95": 44.5634,
+        "stages_mean": {
+          "preprocess": 7.95173,
+          "scan_bin": 1.61607,
+          "radix_sort": 8.53455,
+          "tile_ranges": 0.255976,
+          "rasterize": 16.3502,
+          "total": 34.7085
+        }
+      },
+      {
+        "mean": 35.6758,
+        "p95": 48.8202,
+        "stages_mean": {
+          "preprocess": 8.49988,
+          "scan_bin": 1.65567,
+          "radix_sort": 8.69654,
+          "tile_ranges": 0.37389,
+          "rasterize": 16.4498,
+          "total": 35.6758
+        }
+      },
+      {
+        "mean": 34.6649,
+        "p95": 47.5253,
+        "stages_mean": {
+          "preprocess": 8.02857,
+          "scan_bin": 1.58964,
+          "radix_sort": 8.41742,
+          "tile_ranges": 0.27582,
+          "rasterize": 16.3535,
+          "total": 34.6649
+        }
+      }
+    ]
+  },
+  {
+    "group": "drjohnson_eqpts",
+    "pack": "drjohnson_p1_hybu8.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 2650750,
+    "pair_cap": 2787383,
+    "mem_mb": {
+      "logical_asset": 26.392,
+      "vk_alloc_asset": 26.421,
+      "prep_out": 69.12,
+      "sort_scratch": 64.7112,
+      "fb": 4.73088,
+      "peak_total": 164.983
+    },
+    "mean": [
+      30.7546,
+      30.2684,
+      30.826
+    ],
+    "p95": [
+      41.2874,
+      40.2737,
+      41.7932
+    ],
+    "stages": {
+      "preprocess": [
+        3.87711,
+        3.55803,
+        3.90898
+      ],
+      "scan_bin": [
+        1.68383,
+        1.63568,
+        1.70123
+      ],
+      "radix_sort": [
+        8.53282,
+        8.48975,
+        8.55877
+      ],
+      "tile_ranges": [
+        0.24766,
+        0.13578,
+        0.268639
+      ],
+      "rasterize": [
+        16.4318,
+        16.3698,
+        16.4492
+      ],
+      "total": [
+        30.7546,
+        30.2684,
+        30.826
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 30.2684,
+        "p95": 40.2737,
+        "stages_mean": {
+          "preprocess": 3.55803,
+          "scan_bin": 1.63568,
+          "radix_sort": 8.48975,
+          "tile_ranges": 0.13578,
+          "rasterize": 16.4492,
+          "total": 30.2684
+        }
+      },
+      {
+        "mean": 30.826,
+        "p95": 41.7932,
+        "stages_mean": {
+          "preprocess": 3.90898,
+          "scan_bin": 1.68383,
+          "radix_sort": 8.53282,
+          "tile_ranges": 0.268639,
+          "rasterize": 16.4318,
+          "total": 30.826
+        }
+      },
+      {
+        "mean": 30.7546,
+        "p95": 41.2874,
+        "stages_mean": {
+          "preprocess": 3.87711,
+          "scan_bin": 1.70123,
+          "radix_sort": 8.55877,
+          "tile_ranges": 0.24766,
+          "rasterize": 16.3698,
+          "total": 30.7546
+        }
+      }
+    ]
+  },
+  {
+    "group": "drjohnson_eqpts",
+    "pack": "drjohnson_p2_c4gu8.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 2653395,
+    "pair_cap": 2790160,
+    "mem_mb": {
+      "logical_asset": 23.512,
+      "vk_alloc_asset": 23.541,
+      "prep_out": 69.12,
+      "sort_scratch": 64.7577,
+      "fb": 4.73088,
+      "peak_total": 162.15
+    },
+    "mean": [
+      31.0013,
+      30.9047,
+      31.0798
+    ],
+    "p95": [
+      41.0903,
+      40.9427,
+      41.1039
+    ],
+    "stages": {
+      "preprocess": [
+        3.8762,
+        3.77888,
+        3.93267
+      ],
+      "scan_bin": [
+        1.74731,
+        1.72108,
+        1.75204
+      ],
+      "radix_sort": [
+        8.69175,
+        8.68835,
+        8.70535
+      ],
+      "tile_ranges": [
+        0.255489,
+        0.252775,
+        0.28175
+      ],
+      "rasterize": [
+        16.4313,
+        16.3894,
+        16.4815
+      ],
+      "total": [
+        31.0013,
+        30.9047,
+        31.0798
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 30.9047,
+        "p95": 40.9427,
+        "stages_mean": {
+          "preprocess": 3.77888,
+          "scan_bin": 1.74731,
+          "radix_sort": 8.69175,
+          "tile_ranges": 0.255489,
+          "rasterize": 16.4313,
+          "total": 30.9047
+        }
+      },
+      {
+        "mean": 31.0013,
+        "p95": 41.0903,
+        "stages_mean": {
+          "preprocess": 3.93267,
+          "scan_bin": 1.72108,
+          "radix_sort": 8.70535,
+          "tile_ranges": 0.252775,
+          "rasterize": 16.3894,
+          "total": 31.0013
+        }
+      },
+      {
+        "mean": 31.0798,
+        "p95": 41.1039,
+        "stages_mean": {
+          "preprocess": 3.8762,
+          "scan_bin": 1.75204,
+          "radix_sort": 8.68835,
+          "tile_ranges": 0.28175,
+          "rasterize": 16.4815,
+          "total": 31.0798
+        }
+      }
+    ]
+  },
+  {
+    "group": "drjohnson_eqpts",
+    "pack": "drjohnson_p3_s4qu8.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 2620734,
+    "pair_cap": 2755866,
+    "mem_mb": {
+      "logical_asset": 20.632,
+      "vk_alloc_asset": 20.661,
+      "prep_out": 69.12,
+      "sort_scratch": 64.1752,
+      "fb": 4.73088,
+      "peak_total": 158.687
+    },
+    "mean": [
+      30.3489,
+      29.8595,
+      30.5051
+    ],
+    "p95": [
+      40.9568,
+      40.6885,
+      41.5024
+    ],
+    "stages": {
+      "preprocess": [
+        3.76017,
+        3.50343,
+        3.7962
+      ],
+      "scan_bin": [
+        1.69602,
+        1.62585,
+        1.71861
+      ],
+      "radix_sort": [
+        8.41826,
+        8.27811,
+        8.48657
+      ],
+      "tile_ranges": [
+        0.248935,
+        0.20587,
+        0.29198
+      ],
+      "rasterize": [
+        16.2463,
+        16.1824,
+        16.2548
+      ],
+      "total": [
+        30.3489,
+        29.8595,
+        30.5051
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 30.5051,
+        "p95": 40.9568,
+        "stages_mean": {
+          "preprocess": 3.7962,
+          "scan_bin": 1.71861,
+          "radix_sort": 8.48657,
+          "tile_ranges": 0.248935,
+          "rasterize": 16.2548,
+          "total": 30.5051
+        }
+      },
+      {
+        "mean": 30.3489,
+        "p95": 41.5024,
+        "stages_mean": {
+          "preprocess": 3.76017,
+          "scan_bin": 1.69602,
+          "radix_sort": 8.41826,
+          "tile_ranges": 0.29198,
+          "rasterize": 16.1824,
+          "total": 30.3489
+        }
+      },
+      {
+        "mean": 29.8595,
+        "p95": 40.6885,
+        "stages_mean": {
+          "preprocess": 3.50343,
+          "scan_bin": 1.62585,
+          "radix_sort": 8.27811,
+          "tile_ranges": 0.20587,
+          "rasterize": 16.2463,
+          "total": 29.8595
+        }
+      }
+    ]
+  },
+  {
+    "group": "drjohnson_eqpts",
+    "pack": "drjohnson_p3_s4qu8.gspk",
+    "mode": "native",
+    "no_defer": 1,
+    "max_pairs": 2620734,
+    "pair_cap": 2755866,
+    "mem_mb": {
+      "logical_asset": 20.632,
+      "vk_alloc_asset": 20.661,
+      "prep_out": 69.12,
+      "sort_scratch": 64.1752,
+      "fb": 4.73088,
+      "peak_total": 158.687
+    },
+    "mean": [
+      30.6323,
+      30.5555,
+      30.662
+    ],
+    "p95": [
+      40.8775,
+      40.6026,
+      41.3177
+    ],
+    "stages": {
+      "preprocess": [
+        3.78414,
+        3.6566,
+        3.85911
+      ],
+      "scan_bin": [
+        1.73283,
+        1.72166,
+        1.80494
+      ],
+      "radix_sort": [
+        8.57992,
+        8.47953,
+        8.59444
+      ],
+      "tile_ranges": [
+        0.281127,
+        0.270889,
+        0.354721
+      ],
+      "rasterize": [
+        16.2513,
+        16.2007,
+        16.2778
+      ],
+      "total": [
+        30.6323,
+        30.5555,
+        30.662
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 30.6323,
+        "p95": 40.6026,
+        "stages_mean": {
+          "preprocess": 3.85911,
+          "scan_bin": 1.72166,
+          "radix_sort": 8.57992,
+          "tile_ranges": 0.270889,
+          "rasterize": 16.2007,
+          "total": 30.6323
+        }
+      },
+      {
+        "mean": 30.5555,
+        "p95": 41.3177,
+        "stages_mean": {
+          "preprocess": 3.78414,
+          "scan_bin": 1.73283,
+          "radix_sort": 8.47953,
+          "tile_ranges": 0.281127,
+          "rasterize": 16.2778,
+          "total": 30.5555
+        }
+      },
+      {
+        "mean": 30.662,
+        "p95": 40.8775,
+        "stages_mean": {
+          "preprocess": 3.6566,
+          "scan_bin": 1.80494,
+          "radix_sort": 8.59444,
+          "tile_ranges": 0.354721,
+          "rasterize": 16.2513,
+          "total": 30.662
+        }
+      }
+    ]
+  },
+  {
+    "group": "drjohnson_eqpts",
+    "pack": "drjohnson_p3_s4qu8.gspk",
+    "mode": "native_u8",
+    "no_defer": 0,
+    "max_pairs": 2643049,
+    "pair_cap": 2779297,
+    "mem_mb": {
+      "logical_asset": 20.632,
+      "vk_alloc_asset": 20.661,
+      "prep_out": 69.12,
+      "sort_scratch": 64.5736,
+      "fb": 4.73088,
+      "peak_total": 159.085
+    },
+    "mean": [
+      30.691,
+      30.5977,
+      30.7299
+    ],
+    "p95": [
+      41.2986,
+      40.9495,
+      41.6105
+    ],
+    "stages": {
+      "preprocess": [
+        3.75006,
+        3.73319,
+        3.77916
+      ],
+      "scan_bin": [
+        1.73011,
+        1.70711,
+        1.73358
+      ],
+      "radix_sort": [
+        8.55829,
+        8.52146,
+        8.56806
+      ],
+      "tile_ranges": [
+        0.285978,
+        0.245051,
+        0.288092
+      ],
+      "rasterize": [
+        16.3784,
+        16.3478,
+        16.3923
+      ],
+      "total": [
+        30.691,
+        30.5977,
+        30.7299
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 30.691,
+        "p95": 40.9495,
+        "stages_mean": {
+          "preprocess": 3.77916,
+          "scan_bin": 1.73011,
+          "radix_sort": 8.55829,
+          "tile_ranges": 0.245051,
+          "rasterize": 16.3784,
+          "total": 30.691
+        }
+      },
+      {
+        "mean": 30.5977,
+        "p95": 41.6105,
+        "stages_mean": {
+          "preprocess": 3.73319,
+          "scan_bin": 1.70711,
+          "radix_sort": 8.52146,
+          "tile_ranges": 0.288092,
+          "rasterize": 16.3478,
+          "total": 30.5977
+        }
+      },
+      {
+        "mean": 30.7299,
+        "p95": 41.2986,
+        "stages_mean": {
+          "preprocess": 3.75006,
+          "scan_bin": 1.73358,
+          "radix_sort": 8.56806,
+          "tile_ranges": 0.285978,
+          "rasterize": 16.3923,
+          "total": 30.7299
+        }
+      }
+    ]
+  },
+  {
+    "group": "drjohnson_eqpts",
+    "pack": "drjohnson_p3_s4qu8.gspk",
+    "mode": "expanded_fp16",
+    "no_defer": 0,
+    "max_pairs": 2620734,
+    "pair_cap": 2755866,
+    "mem_mb": {
+      "logical_asset": 220.32,
+      "vk_alloc_asset": 220.32,
+      "prep_out": 69.12,
+      "sort_scratch": 64.1752,
+      "fb": 4.73088,
+      "peak_total": 358.346
+    },
+    "mean": [
+      32.8083,
+      32.5362,
+      32.8694
+    ],
+    "p95": [
+      44.6811,
+      44.4604,
+      46.7802
+    ],
+    "stages": {
+      "preprocess": [
+        6.21111,
+        6.15071,
+        6.36453
+      ],
+      "scan_bin": [
+        1.64068,
+        1.60138,
+        1.64277
+      ],
+      "radix_sort": [
+        8.41664,
+        8.33428,
+        8.47937
+      ],
+      "tile_ranges": [
+        0.253383,
+        0.243377,
+        0.260372
+      ],
+      "rasterize": [
+        16.2042,
+        16.1894,
+        16.2217
+      ],
+      "total": [
+        32.8083,
+        32.5362,
+        32.8694
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 32.8694,
+        "p95": 46.7802,
+        "stages_mean": {
+          "preprocess": 6.36453,
+          "scan_bin": 1.64068,
+          "radix_sort": 8.41664,
+          "tile_ranges": 0.243377,
+          "rasterize": 16.2042,
+          "total": 32.8694
+        }
+      },
+      {
+        "mean": 32.5362,
+        "p95": 44.4604,
+        "stages_mean": {
+          "preprocess": 6.15071,
+          "scan_bin": 1.60138,
+          "radix_sort": 8.33428,
+          "tile_ranges": 0.260372,
+          "rasterize": 16.1894,
+          "total": 32.5362
+        }
+      },
+      {
+        "mean": 32.8083,
+        "p95": 44.6811,
+        "stages_mean": {
+          "preprocess": 6.21111,
+          "scan_bin": 1.64277,
+          "radix_sort": 8.47937,
+          "tile_ranges": 0.253383,
+          "rasterize": 16.2217,
+          "total": 32.8083
+        }
+      }
+    ]
+  },
+  {
+    "group": "drjohnson_eqpts",
+    "pack": "drjohnson_p3_s4qu8.gspk",
+    "mode": "expanded_u8",
+    "no_defer": 0,
+    "max_pairs": 2643049,
+    "pair_cap": 2779297,
+    "mem_mb": {
+      "logical_asset": 116.64,
+      "vk_alloc_asset": 116.64,
+      "prep_out": 69.12,
+      "sort_scratch": 64.5736,
+      "fb": 4.73088,
+      "peak_total": 255.064
+    },
+    "mean": [
+      32.451,
+      32.3544,
+      32.4798
+    ],
+    "p95": [
+      44.3771,
+      43.4518,
+      45.5454
+    ],
+    "stages": {
+      "preprocess": [
+        5.53336,
+        5.47588,
+        5.64997
+      ],
+      "scan_bin": [
+        1.68786,
+        1.63757,
+        1.69032
+      ],
+      "radix_sort": [
+        8.55807,
+        8.55735,
+        8.62336
+      ],
+      "tile_ranges": [
+        0.275305,
+        0.257187,
+        0.280619
+      ],
+      "rasterize": [
+        16.3502,
+        16.3492,
+        16.3589
+      ],
+      "total": [
+        32.451,
+        32.3544,
+        32.4798
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 32.451,
+        "p95": 45.5454,
+        "stages_mean": {
+          "preprocess": 5.53336,
+          "scan_bin": 1.68786,
+          "radix_sort": 8.62336,
+          "tile_ranges": 0.257187,
+          "rasterize": 16.3492,
+          "total": 32.451
+        }
+      },
+      {
+        "mean": 32.4798,
+        "p95": 44.3771,
+        "stages_mean": {
+          "preprocess": 5.64997,
+          "scan_bin": 1.63757,
+          "radix_sort": 8.55807,
+          "tile_ranges": 0.275305,
+          "rasterize": 16.3589,
+          "total": 32.4798
+        }
+      },
+      {
+        "mean": 32.3544,
+        "p95": 43.4518,
+        "stages_mean": {
+          "preprocess": 5.47588,
+          "scan_bin": 1.69032,
+          "radix_sort": 8.55735,
+          "tile_ranges": 0.280619,
+          "rasterize": 16.3502,
+          "total": 32.3544
+        }
+      }
+    ]
+  },
+  {
+    "group": "drjohnson_eqpts",
+    "pack": "drjohnson_p4_full4.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 2619669,
+    "pair_cap": 2754748,
+    "mem_mb": {
+      "logical_asset": 19.192,
+      "vk_alloc_asset": 19.221,
+      "prep_out": 69.12,
+      "sort_scratch": 64.1563,
+      "fb": 4.73088,
+      "peak_total": 157.228
+    },
+    "mean": [
+      30.6596,
+      30.1032,
+      30.6929
+    ],
+    "p95": [
+      40.3449,
+      40.2375,
+      41.2008
+    ],
+    "stages": {
+      "preprocess": [
+        3.60939,
+        3.60382,
+        3.77664
+      ],
+      "scan_bin": [
+        1.74991,
+        1.66891,
+        1.82913
+      ],
+      "radix_sort": [
+        8.612,
+        8.3643,
+        8.68766
+      ],
+      "tile_ranges": [
+        0.261419,
+        0.251205,
+        0.381435
+      ],
+      "rasterize": [
+        16.2173,
+        16.215,
+        16.2276
+      ],
+      "total": [
+        30.6596,
+        30.1032,
+        30.6929
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 30.1032,
+        "p95": 40.3449,
+        "stages_mean": {
+          "preprocess": 3.60382,
+          "scan_bin": 1.66891,
+          "radix_sort": 8.3643,
+          "tile_ranges": 0.251205,
+          "rasterize": 16.215,
+          "total": 30.1032
+        }
+      },
+      {
+        "mean": 30.6929,
+        "p95": 40.2375,
+        "stages_mean": {
+          "preprocess": 3.77664,
+          "scan_bin": 1.74991,
+          "radix_sort": 8.68766,
+          "tile_ranges": 0.261419,
+          "rasterize": 16.2173,
+          "total": 30.6929
+        }
+      },
+      {
+        "mean": 30.6596,
+        "p95": 41.2008,
+        "stages_mean": {
+          "preprocess": 3.60939,
+          "scan_bin": 1.82913,
+          "radix_sort": 8.612,
+          "tile_ranges": 0.381435,
+          "rasterize": 16.2276,
+          "total": 30.6596
+        }
+      }
+    ]
+  },
+  {
+    "group": "drjohnson_ste",
+    "pack": "drj_ste_p1_1200.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 2720992,
+    "pair_cap": 2861137,
+    "mem_mb": {
+      "logical_asset": 26.392,
+      "vk_alloc_asset": 26.421,
+      "prep_out": 69.12,
+      "sort_scratch": 65.965,
+      "fb": 4.73088,
+      "peak_total": 166.237
+    },
+    "mean": [
+      31.4114,
+      31.3718,
+      31.5497
+    ],
+    "p95": [
+      42.3253,
+      41.9038,
+      42.5754
+    ],
+    "stages": {
+      "preprocess": [
+        3.87959,
+        3.85666,
+        3.88914
+      ],
+      "scan_bin": [
+        1.71782,
+        1.71482,
+        1.74925
+      ],
+      "radix_sort": [
+        8.79536,
+        8.71499,
+        8.86366
+      ],
+      "tile_ranges": [
+        0.283161,
+        0.253862,
+        0.285043
+      ],
+      "rasterize": [
+        16.7793,
+        16.7566,
+        16.7938
+      ],
+      "total": [
+        31.4114,
+        31.3718,
+        31.5497
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 31.3718,
+        "p95": 42.5754,
+        "stages_mean": {
+          "preprocess": 3.87959,
+          "scan_bin": 1.71482,
+          "radix_sort": 8.71499,
+          "tile_ranges": 0.283161,
+          "rasterize": 16.7793,
+          "total": 31.3718
+        }
+      },
+      {
+        "mean": 31.4114,
+        "p95": 41.9038,
+        "stages_mean": {
+          "preprocess": 3.85666,
+          "scan_bin": 1.71782,
+          "radix_sort": 8.79536,
+          "tile_ranges": 0.285043,
+          "rasterize": 16.7566,
+          "total": 31.4114
+        }
+      },
+      {
+        "mean": 31.5497,
+        "p95": 42.3253,
+        "stages_mean": {
+          "preprocess": 3.88914,
+          "scan_bin": 1.74925,
+          "radix_sort": 8.86366,
+          "tile_ranges": 0.253862,
+          "rasterize": 16.7938,
+          "total": 31.5497
+        }
+      }
+    ]
+  },
+  {
+    "group": "drjohnson_ste",
+    "pack": "drj_ste_p2_1280.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 2822547,
+    "pair_cap": 2967770,
+    "mem_mb": {
+      "logical_asset": 26.7594,
+      "vk_alloc_asset": 26.7835,
+      "prep_out": 78.6432,
+      "sort_scratch": 70.1592,
+      "fb": 4.73088,
+      "peak_total": 180.317
+    },
+    "mean": [
+      33.2934,
+      32.916,
+      33.4067
+    ],
+    "p95": [
+      44.7257,
+      44.5954,
+      45.1184
+    ],
+    "stages": {
+      "preprocess": [
+        4.1358,
+        4.10062,
+        4.28463
+      ],
+      "scan_bin": [
+        1.90541,
+        1.84604,
+        1.90613
+      ],
+      "radix_sort": [
+        9.27296,
+        9.05687,
+        9.28535
+      ],
+      "tile_ranges": [
+        0.275065,
+        0.257399,
+        0.2964
+      ],
+      "rasterize": [
+        17.6466,
+        17.6374,
+        17.7094
+      ],
+      "total": [
+        33.2934,
+        32.916,
+        33.4067
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 33.2934,
+        "p95": 44.5954,
+        "stages_mean": {
+          "preprocess": 4.1358,
+          "scan_bin": 1.90541,
+          "radix_sort": 9.28535,
+          "tile_ranges": 0.257399,
+          "rasterize": 17.7094,
+          "total": 33.2934
+        }
+      },
+      {
+        "mean": 32.916,
+        "p95": 44.7257,
+        "stages_mean": {
+          "preprocess": 4.10062,
+          "scan_bin": 1.84604,
+          "radix_sort": 9.05687,
+          "tile_ranges": 0.275065,
+          "rasterize": 17.6374,
+          "total": 32.916
+        }
+      },
+      {
+        "mean": 33.4067,
+        "p95": 45.1184,
+        "stages_mean": {
+          "preprocess": 4.28463,
+          "scan_bin": 1.90613,
+          "radix_sort": 9.27296,
+          "tile_ranges": 0.2964,
+          "rasterize": 17.6466,
+          "total": 33.4067
+        }
+      }
+    ]
+  },
+  {
+    "group": "drjohnson_ste",
+    "pack": "drj_ste_p3_1360.gspk",
+    "mode": "native",
+    "no_defer": 0,
+    "max_pairs": 2885858,
+    "pair_cap": 3034246,
+    "mem_mb": {
+      "logical_asset": 26.5176,
+      "vk_alloc_asset": 26.602,
+      "prep_out": 88.7808,
+      "sort_scratch": 73.8246,
+      "fb": 4.73088,
+      "peak_total": 193.938
+    },
+    "mean": [
+      34.0965,
+      33.9862,
+      34.3144
+    ],
+    "p95": [
+      46.8541,
+      46.6878,
+      47.7257
+    ],
+    "stages": {
+      "preprocess": [
+        4.60362,
+        4.55453,
+        4.66867
+      ],
+      "scan_bin": [
+        1.89012,
+        1.8828,
+        1.9479
+      ],
+      "radix_sort": [
+        9.09653,
+        9.06755,
+        9.2101
+      ],
+      "tile_ranges": [
+        0.290813,
+        0.29015,
+        0.309746
+      ],
+      "rasterize": [
+        18.1969,
+        18.1642,
+        18.2234
+      ],
+      "total": [
+        34.0965,
+        33.9862,
+        34.3144
+      ]
+    },
+    "rounds": [
+      {
+        "mean": 33.9862,
+        "p95": 46.6878,
+        "stages_mean": {
+          "preprocess": 4.55453,
+          "scan_bin": 1.89012,
+          "radix_sort": 9.06755,
+          "tile_ranges": 0.309746,
+          "rasterize": 18.1642,
+          "total": 33.9862
+        }
+      },
+      {
+        "mean": 34.3144,
+        "p95": 47.7257,
+        "stages_mean": {
+          "preprocess": 4.66867,
+          "scan_bin": 1.9479,
+          "radix_sort": 9.2101,
+          "tile_ranges": 0.290813,
+          "rasterize": 18.1969,
+          "total": 34.3144
+        }
+      },
+      {
+        "mean": 34.0965,
+        "p95": 46.8541,
+        "stages_mean": {
+          "preprocess": 4.60362,
+          "scan_bin": 1.8828,
+          "radix_sort": 9.09653,
+          "tile_ranges": 0.29015,
+          "rasterize": 18.2234,
+          "total": 34.0965
+        }
+      }
+    ]
+  }
+]

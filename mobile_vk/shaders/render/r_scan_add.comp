@@ -1,0 +1,19 @@
+#version 450
+// P0-4 Step 2B Pass 2c: Add scanned block offsets to tile_offsets
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(push_constant) uniform PC { uint N; uint num_blocks; uint max_pairs; uint pad; } pc;
+layout(std430, set = 0, binding = 0) buffer OutBuf      { uint tile_offsets[]; };
+layout(std430, set = 0, binding = 1) readonly buffer BSumBuf { uint block_offsets[]; };
+
+void main() {
+    uint lid = gl_LocalInvocationID.x;
+    uint wg  = gl_WorkGroupID.x;
+    uint add_val = block_offsets[wg];
+    if (add_val == 0u) return;
+    uint base = wg * 1024u + lid * 4u;
+    if (base + 0u < pc.N) tile_offsets[base + 0u] += add_val;
+    if (base + 1u < pc.N) tile_offsets[base + 1u] += add_val;
+    if (base + 2u < pc.N) tile_offsets[base + 2u] += add_val;
+    if (base + 3u < pc.N) tile_offsets[base + 3u] += add_val;
+}

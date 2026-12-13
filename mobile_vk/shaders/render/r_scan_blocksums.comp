@@ -1,0 +1,63 @@
+#version 450
+// P0-4 Step 2B Pass 2b: Scan block_sums (1 WG) + populate GPU Indirect Dispatch args!
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(push_constant) uniform PC { uint N; uint num_blocks; uint max_pairs; uint pad; } pc;
+layout(std430, set = 0, binding = 0) buffer BSumBuf { uint block_sums[]; };
+// Indirect buffer layout:
+//   [0..2]: radix_wgs, 1, 1  (offset 0,  for vkCmdDispatchIndirect)
+//   [3]:    pad
+//   [4..6]: ranges_wgs, 1, 1 (offset 16, for vkCmdDispatchIndirect)
+//   [7]:    pad
+//   [8]:    total_pairs_clamped
+//   [9]:    radix_wgs
+//   [10]:   raw_total_pairs (for overflow diagnostic!)
+//   [11]:   0
+layout(std430, set = 0, binding = 1) writeonly buffer IndBuf { uint ind_data[]; };
+
+shared uint s_scan[256];
+
+void main() {
+    uint lid = gl_LocalInvocationID.x;
+    uint running = 0u;
+    for (uint start = 0u; start < pc.num_blocks; start += 256u) {
+        uint idx = start + lid;
+        uint val = (idx < pc.num_blocks) ? block_sums[idx] : 0u;
+        s_scan[lid] = val;
+        memoryBarrierShared(); barrier();
+        for (uint off = 1u; off < 256u; off <<= 1u) {
+            uint k = (lid + 1u) * (off << 1u) - 1u;
+            if (k < 256u) s_scan[k] += s_scan[k - off];
+            memoryBarrierShared(); barrier();
+        }
+        uint csum = s_scan[255];
+        memoryBarrierShared(); barrier();
+        if (lid == 0u) s_scan[255] = 0u;
+        memoryBarrierShared(); barrier();
+        for (uint off = 128u; off >= 1u; off >>= 1u) {
+            uint k = (lid + 1u) * (off << 1u) - 1u;
+            if (k < 256u) {
+                uint tmp = s_scan[k - off];
+                s_scan[k - off] = s_scan[k];
+                s_scan[k] += tmp;
+            }
+            memoryBarrierShared(); barrier();
+        }
+        if (idx < pc.num_blocks) block_sums[idx] = running + s_scan[lid];
+        running += csum;
+        memoryBarrierShared(); barrier();
+    }
+
+    if (lid == 0u) {
+        uint raw_tot = running;
+        uint tot = min(raw_tot, pc.max_pairs);
+        uint r_wgs = (tot + 1023u) / 1024u;
+        uint g_wgs = (tot + 255u) / 256u;
+        ind_data[0] = r_wgs; ind_data[1] = 1u; ind_data[2] = 1u; ind_data[3] = 0u;
+        ind_data[4] = g_wgs; ind_data[5] = 1u; ind_data[6] = 1u; ind_data[7] = 0u;
+        ind_data[8] = tot;
+        ind_data[9] = r_wgs;
+        ind_data[10] = raw_tot;
+        ind_data[11] = 0u;
+    }
+}

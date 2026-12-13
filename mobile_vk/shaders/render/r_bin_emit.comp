@@ -1,0 +1,46 @@
+#version 450
+// P0-4 Step 2B Pass 3: Emit (tile_id << 19 | depth19, splat_id) pairs using exact integer tile_rects!
+layout(local_size_x = 128, local_size_y = 1, local_size_z = 1) in;
+
+layout(push_constant) uniform PC { uint N; uint n_tx; uint n_ty; uint max_pairs; } pc;
+
+struct OutSplat {
+    vec4 mean2d_depth_rad;
+    vec4 conic_opa;
+    vec4 rgb_vis;
+};
+layout(std430, set = 0, binding = 0) readonly  buffer OutBuf  { OutSplat out_splats[]; };
+layout(std430, set = 0, binding = 1) readonly  buffer CntBuf  { uint tile_counts[]; };
+layout(std430, set = 0, binding = 2) readonly  buffer OffBuf  { uint tile_offsets[]; };
+layout(std430, set = 0, binding = 3) writeonly buffer KeyBuf  { uint keys_a[]; };
+layout(std430, set = 0, binding = 4) writeonly buffer ValBuf  { uint vals_a[]; };
+layout(std430, set = 0, binding = 5) readonly  buffer RectBuf { uint tile_rects[]; };
+
+void main() {
+    uint id = gl_GlobalInvocationID.x;
+    if (id >= pc.N) return;
+    uint cnt = tile_counts[id];
+    if (cnt == 0u) return;
+
+    float zv = out_splats[id].mean2d_depth_rad.z;
+    uint rect = tile_rects[id];
+    uint tx0 =  rect        & 0xFFu;
+    uint tx1 = (rect >> 8u) & 0xFFu;
+    uint ty0 = (rect >> 16u) & 0xFFu;
+    uint ty1 = (rect >> 24u) & 0xFFu;
+
+    uint depth19 = (floatBitsToUint(max(zv, 1e-4)) >> 12u) & 0x7FFFFu;
+    uint off = tile_offsets[id];
+
+    for (uint ty = ty0; ty <= ty1; ++ty) {
+        uint row_base = ty * pc.n_tx;
+        for (uint tx = tx0; tx <= tx1; ++tx) {
+            if (off < pc.max_pairs) {
+                uint tid = row_base + tx;
+                keys_a[off] = (tid << 19u) | depth19;
+                vals_a[off] = id;
+            }
+            ++off;
+        }
+    }
+}
