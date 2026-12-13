@@ -4,10 +4,9 @@
 Southern University of Science and Technology  
 `12433366@mail.sustech.edu.cn`
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25150023.svg)](https://doi.org/10.5281/zenodo.25150023)
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF%20(8%20pages)-b31b1b.svg)](paper/native_astc_mobile_3dgs.pdf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-<!-- Replace with your minted Zenodo DOI badge after publishing on Zenodo -->
-<!-- [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX) -->
 
 ---
 
@@ -105,9 +104,12 @@ Pass `--cam <0..7> --dump-ppm out.ppm` to enable the full per-view diagnostic pa
 
 ```bibtex
 @misc{wan2026nativeastc3dgs,
-  title  = {Native ASTC for Mobile 3D Gaussian Splatting: Attribute Layouts, Runtime Peak Memory, and End-to-End Frame Time},
-  author = {Wan, Jiawen},
-  year   = {2026},
-  note   = {Technical Preprint, Southern University of Science and Technology}
+  title     = {Native ASTC for Mobile 3D Gaussian Splatting: Attribute Layouts, Runtime Peak Memory, and End-to-End Frame Time},
+  author    = {Wan, Jiawen},
+  year      = {2026},
+  month     = dec,
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25150023},
+  url       = {https://doi.org/10.5281/zenodo.25150023}
 }
 ```
